@@ -234,3 +234,16 @@ body {
 .head_show_employees {
     padding-top: 0;
 }
+
+/* iOS mobile form fix - prevent bottom nav from covering content */
+@media (max-width: 768px) {
+    body {
+        padding-bottom: env(safe-area-inset-bottom, 64px) !important;
+    }
+    .mobile-form-bottom {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 8px)) !important;
+    }
+    .overflow-y-auto {
+        padding-bottom: 8px;
+    }
+}

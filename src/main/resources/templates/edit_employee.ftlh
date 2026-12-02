@@ -12,7 +12,13 @@
     <!--<script src="https://cdn.tailwindcss.com"></script>-->
     <script src="${springMacroRequestContext.contextPath}/js/tailwind.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <style>body{font-family:'Inter',sans-serif;}.btn-dark-blue{@apply bg-sky-900 hover:bg-sky-800;}</style>
+    <style>
+        body{font-family:'Inter',sans-serif;}.btn-dark-blue{@apply bg-sky-900 hover:bg-sky-800;}
+        @media (max-width: 768px) {
+            body { padding-bottom: 64px; }
+            .mobile-form-bottom { padding-bottom: 72px; }
+        }
+    </style>
     <link href="${springMacroRequestContext.contextPath}/css/hradmin.css" rel="stylesheet">
 </head>
 <body class="bg-gray-50 min-h-screen flex">
@@ -23,12 +29,12 @@
     <!-- End Include Sidebar Fragment -->
 
     <!-- Main Content -->
-    <div class="flex-1 flex flex-col overflow-hidden">
+    <div class="flex-1 flex flex-col overflow-y-auto">
         <div class="bg-sky-900 px-6 logo-padding text-white text-left py-4">
             <h2 class="text-2xl font-semibold">Изменить информацию о сотруднике</h2>
         </div>
         <div class="w-full mx-0 bg-white shadow-xl border border-gray-100 all-employees px-0">
-            <div class="p-0 overflow-x-auto"> <!-- old variant p-6 -->
+            <div class="p-0 overflow-x-auto mobile-form-bottom"> <!-- old variant p-6 -->
                 <form action="${springMacroRequestContext.contextPath}/employees/update/${employee.id}" method="post" class="p-6 space-y-3 pt-0">
                     <input type="hidden" name="id" value="${employee.id}" />
                     <div>
