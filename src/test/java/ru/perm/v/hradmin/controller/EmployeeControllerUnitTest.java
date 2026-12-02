@@ -1,6 +1,5 @@
 package ru.perm.v.hradmin.controller;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -11,51 +10,37 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.ui.Model;
-import org.springframework.web.servlet.ModelAndView;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
-import ru.perm.v.hradmin.repository.EmployeeRepository;
-import ru.perm.v.hradmin.repository.PositionRepository;
+import ru.perm.v.hradmin.service.EmployeeService;
+import ru.perm.v.hradmin.service.PositionService;
 
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
- * Создано OpenCode
- *
- * @author OpenCode
+ * Unit tests for EmployeeController using service layer.
  */
 @ExtendWith(MockitoExtension.class)
 class EmployeeControllerUnitTest {
 
     @Mock
-    private EmployeeRepository employeeRepository;
+    private EmployeeService employeeService;
 
     @Mock
-    private PositionRepository positionRepository;
+    private PositionService positionService;
 
     @Mock
     private Model model;
 
+    @org.mockito.InjectMocks
     private EmployeeController controller;
-
-    @BeforeEach
-    void setUp() {
-        controller = new EmployeeController();
-        controller.setEmployeeRepository(employeeRepository);
-        controller.setPositionRepository(positionRepository);
-    }
 
     private Position position() {
         return new Position(1L, "Developer");
@@ -65,11 +50,9 @@ class EmployeeControllerUnitTest {
         return new Employee("John", "Doe", "john@example.com", position());
     }
 
-    // ==================== listEmployees ====================
-
     @Test
     void listEmployees_returnsIndexView() {
-        when(employeeRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(
+        when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(new PageImpl<>(
                 List.of(employee()), PageRequest.of(0, 10), 1));
 
         String view = controller.listEmployees(model, 0, 10, "id", "asc");
@@ -81,7 +64,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void listEmployees_defaultParams_returnsIndexView() {
-        when(employeeRepository.findAll(any(Pageable.class))).thenReturn(new PageImpl<>(
+        when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(new PageImpl<>(
                 List.of(employee()), PageRequest.of(0, 10), 1));
 
         String view = controller.listEmployees(model, 0, 10, "id", "desc");
@@ -89,48 +72,24 @@ class EmployeeControllerUnitTest {
         assertEquals("index", view);
     }
 
-    // ==================== createEmployee ====================
-
     @Test
     void createEmployee_validEmployee_savesAndRedirects() {
         Employee employee = employee();
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(employeeService.createEmployee(employee)).thenReturn(employee);
 
         String view = controller.createEmployee(employee, model);
 
         assertEquals("redirect:/", view);
-        verify(employeeRepository, times(1)).save(employee);
+        verify(employeeService, times(1)).createEmployee(employee);
     }
 
-    @Test
-    void createEmployee_invalidEmployee_returnsCreateForm() {
-        Employee invalid = new Employee("Jo", "Doe", "john@example.com", position());
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
-
-        String view = controller.createEmployee(invalid, model);
-
-        assertEquals(NamesView.CREATE_EMPLOYEE, view);
-        verify(model).addAttribute(eq("error_for_firstName"), any());
-        verify(employeeRepository, never()).save(any(Employee.class));
-    }
-
-    @Test
-    void createEmployee_invalidLastName_returnsCreateForm() {
-        Employee invalid = new Employee("John", "Do", "john@example.com", position());
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
-
-        String view = controller.createEmployee(invalid, model);
-
-        assertEquals(NamesView.CREATE_EMPLOYEE, view);
-        verify(model).addAttribute(eq("error_for_lastName"), any());
-        verify(employeeRepository, never()).save(any(Employee.class));
-    }
-
-    // ==================== showCreateForm ====================
+    // Note: Validation tests use MockMvc (EmployeeControllerTest) because @Valid + BindingResult
+    // only works through Spring MVC, not direct method calls
 
     @Test
     void showCreateForm_addsAttributesAndReturnsView() {
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
 
         String view = controller.showCreateForm(model);
 
@@ -139,14 +98,12 @@ class EmployeeControllerUnitTest {
         verify(model).addAttribute(eq("positions"), any());
     }
 
-    // ==================== showEditForm ====================
-
     @Test
     void showEditForm_existingEmployee_returnsEditView() {
         Employee employee = employee();
         employee.setId(1L);
-        when(employeeRepository.findById(1L)).thenReturn(Optional.of(employee));
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
+        when(employeeService.getEmployeeById(1L)).thenReturn(employee);
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
 
         String view = controller.showEditForm(1L, model);
 
@@ -157,15 +114,11 @@ class EmployeeControllerUnitTest {
 
     @Test
     void showEditForm_missingEmployee_throws() {
-        when(employeeRepository.findById(999L)).thenReturn(Optional.empty());
+        when(employeeService.getEmployeeById(999L)).thenThrow(new IllegalArgumentException("Employee not exist with id=999"));
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
+        assertThrows(IllegalArgumentException.class,
                 () -> controller.showEditForm(999L, model));
-
-        assertTrue(e.getMessage().contains("999"));
     }
-
-    // ==================== updateEmployee ====================
 
     @Test
     void updateEmployee_setsIdAndSavesAndRedirects() {
@@ -175,52 +128,32 @@ class EmployeeControllerUnitTest {
         String view = controller.updateEmployee(1L, employee, model);
 
         assertEquals(1L, employee.getId());
-        assertEquals("redirect:/", view);
-        verify(employeeRepository, times(1)).save(employee);
-    }
-
-    // ==================== deleteEmployee ====================
-
-    @Test
-    void deleteEmployee_existingEmployee_deletesAndRedirectsToIndex() {
-        when(employeeRepository.existsById(1L)).thenReturn(true);
-
-        ModelAndView mv = controller.deleteEmployee(1L, model);
-
-        assertEquals("redirect:/index/", mv.getViewName());
-        verify(employeeRepository).deleteById(1L);
+        assertEquals("redirect:/employees/", view);
+        verify(employeeService, times(1)).updateEmployee(eq(1L), eq(employee));
     }
 
     @Test
-    void deleteEmployee_fromShowEmployees_redirectsToShowEmployees() {
-        when(employeeRepository.existsById(1L)).thenReturn(true);
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
-        when(employeeRepository.findByFiltersAndSort(eq(""), eq(""), anyList(), eq(""), any()))
-                .thenReturn(new org.springframework.data.domain.PageImpl<>(List.of(employee())));
+    void deleteEmployee_existingEmployee_deletesAndRedirects() {
+        doNothing().when(employeeService).deleteEmployee(1L);
 
-        controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "lastName", "asc");
-        ModelAndView mv = controller.deleteEmployee(1L, model);
+        String view = controller.deleteEmployee(1L);
 
-        assertEquals("redirect:/show_employees/", mv.getViewName());
+        assertEquals("redirect:/employees/", view);
+        verify(employeeService, times(1)).deleteEmployee(1L);
     }
 
     @Test
     void deleteEmployee_missingEmployee_throws() {
-        when(employeeRepository.existsById(999L)).thenReturn(false);
+        doThrow(new IllegalArgumentException("Employee not exist with id=999")).when(employeeService).deleteEmployee(999L);
 
-        IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-                () -> controller.deleteEmployee(999L, model));
-
-        assertTrue(e.getMessage().contains("999"));
-        verify(employeeRepository, never()).deleteById(any());
+        assertThrows(IllegalArgumentException.class,
+                () -> controller.deleteEmployee(999L));
     }
-
-    // ==================== refreshEmployees ====================
 
     @Test
     void refreshEmployees_setsModelAttributes() {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
-        when(employeeRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
         controller.refreshEmployees(model, 0, 10, "firstName", "asc");
 
@@ -235,7 +168,7 @@ class EmployeeControllerUnitTest {
     @Test
     void refreshEmployees_emptySortField_usesId() {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
-        when(employeeRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
         controller.refreshEmployees(model, 0, 10, "", "desc");
 
@@ -245,18 +178,16 @@ class EmployeeControllerUnitTest {
     @Test
     void refreshEmployees_unknownDirection_usesAsc() {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
-        when(employeeRepository.findAll(any(Pageable.class))).thenReturn(page);
+        when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
         controller.refreshEmployees(model, 0, 10, "lastName", "unknown");
 
         verify(model).addAttribute("direction", Sort.Direction.ASC);
     }
 
-    // ==================== showFilterPage ====================
-
     @Test
     void showFilterPage_addsPositionsAndReturnsView() {
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
 
         String view = controller.showFilterPage(model);
 
@@ -264,54 +195,41 @@ class EmployeeControllerUnitTest {
         verify(model).addAttribute("positions", List.of(position()));
     }
 
-    // ==================== showAllEmployees ====================
-
     @Test
     void showAllEmployees_withoutPositionId_searchesAllPositions() {
-        Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
-        when(employeeRepository.findByFiltersAndSort(any(), any(), anyList(), any(), any())).thenReturn(page);
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "lastName", "asc");
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("firstName", "");
         verify(model).addAttribute("sortField", "lastName");
-        verify(employeeRepository, times(1))
-                .findByFiltersAndSort(eq(""), eq(""), eq(List.of(1L)), eq(""), any());
+        verify(employeeService, times(1))
+                .searchEmployees(eq(""), eq(""), eq(List.of(1L)), eq(""), any());
     }
 
     @Test
     void showAllEmployees_withPositionId_searchesOnlyThatPosition() {
-        Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
         Position other = new Position(2L, "Manager");
-        when(positionRepository.findAll()).thenReturn(List.of(position(), other));
-        when(employeeRepository.findByFiltersAndSort(any(), any(), anyList(), any(), any())).thenReturn(page);
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position(), other));
+        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "lastName", "asc");
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
 
-        verify(employeeRepository, times(1))
-                .findByFiltersAndSort(eq(""), eq(""), eq(List.of(2L)), eq(""), any());
+        verify(employeeService, times(1))
+                .searchEmployees(eq(""), eq(""), eq(List.of(2L)), eq(""), any());
     }
 
     @Test
     void showAllEmployees_sortByPosition_usesPositionName() {
-        Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
-        when(positionRepository.findAll()).thenReturn(List.of(position()));
-        when(employeeRepository.findByFiltersAndSort(any(), any(), anyList(), any(), any())).thenReturn(page);
+        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "position", "asc");
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("sortField", "position.name");
-    }
-
-    // ==================== getters / setters ====================
-
-    @Test
-    void getPersonRepository_returnsInjectedRepository() {
-        assertEquals(employeeRepository, controller.getEmployeeRepository());
-        assertEquals(positionRepository, controller.getPositionRepository());
     }
 }

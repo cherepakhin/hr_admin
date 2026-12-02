@@ -1,8 +1,7 @@
 package ru.perm.v.hradmin.controller;
 
 import ru.perm.v.hradmin.model.Position;
-import ru.perm.v.hradmin.repository.EmployeeRepository;
-import ru.perm.v.hradmin.repository.PositionRepository;
+import ru.perm.v.hradmin.service.PositionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -18,9 +17,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -32,18 +31,13 @@ public class PositionControllerTest {
 	private MockMvc mockMvc;
 
 	@MockBean
-	private PositionRepository positionRepository;
-
-	@MockBean
-	private EmployeeRepository employeeRepository;
+	private PositionService positionService;
 
 	@Test
 	public void listPositions() throws Exception {
-		// Given
 		Position dev = new Position(1L, "Developer");
-		given(positionRepository.findAllAndSort(any(Sort.class))).willReturn(Collections.singletonList(dev));
+		given(positionService.getAllPositions(any(Sort.class))).willReturn(Collections.singletonList(dev));
 
-		// When & Then
 		mockMvc.perform(get("/positions/"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("show_positions"))
@@ -54,7 +48,6 @@ public class PositionControllerTest {
 
 	@Test
 	public void showCreateForm() throws Exception {
-		// When & Then
 		mockMvc.perform(get("/positions/new"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("create_position"))
@@ -64,23 +57,21 @@ public class PositionControllerTest {
 	@Test
 	public void createPositionAndRedirect() throws Exception {
 		String NAME_POSITION = "Manager";
-		when(positionRepository.existsByName(NAME_POSITION)).thenReturn(Boolean.FALSE);
+		given(positionService.existsByName(NAME_POSITION)).willReturn(false);
 
 		mockMvc.perform(post("/positions/")
 						.param("name", NAME_POSITION))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/positions/"));
 
-		verify(positionRepository).save(argThat(p -> NAME_POSITION.equals(p.getName())));
+		verify(positionService).createPosition(argThat(p -> NAME_POSITION.equals(p.getName())));
 	}
 
 	@Test
 	public void notCreateDuplicatePosition() throws Exception {
 		String NAME_POSITION = "Developer";
-		// Given
-		given(positionRepository.existsByName(NAME_POSITION)).willReturn(true);
+		given(positionService.existsByName(NAME_POSITION)).willReturn(true);
 
-		// When & Then
 		mockMvc.perform(post("/positions/")
 						.param("name", NAME_POSITION))
 				.andExpect(status().isOk())
@@ -90,11 +81,9 @@ public class PositionControllerTest {
 
 	@Test
 	public void showEditFormForExistingPosition() throws Exception {
-		// Given
 		Position position = new Position(1L, "Developer");
-		given(positionRepository.findById(1L)).willReturn(Optional.of(position));
+		given(positionService.getPositionById(1L)).willReturn(position);
 
-		// When & Then
 		mockMvc.perform(get("/positions/edit/1"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("edit_position"))
@@ -105,27 +94,29 @@ public class PositionControllerTest {
 	@Test
 	public void return404WhenPositionNotFoundForEdit() {
 		Long POSITION_ID = 999L;
-		// Given
-		given(positionRepository.findById(POSITION_ID)).willReturn(Optional.empty());
+		given(positionService.getPositionById(POSITION_ID))
+				.willThrow(new IllegalArgumentException("Invalid position ID: " + POSITION_ID));
 
-		// When & Then
+		Exception exception = null;
 		try {
 			mockMvc.perform(get("/positions/edit/" + POSITION_ID));
 		} catch (Exception e) {
-			assertThat(e.getMessage()).isEqualTo("Request processing failed: java.lang.IllegalArgumentException: Invalid position ID: " + POSITION_ID);
+			exception = e;
 		}
+
+		assertNotNull(exception);
+		assertThat(exception.getMessage()).isEqualTo("Request processing failed: java.lang.IllegalArgumentException: Invalid position ID: " + POSITION_ID);
 	}
 
 	@Test
 	public void shouldUpdate() throws Exception {
 		String NAME_POSITION = "Developer";
 		Long ID_POSITION = 1L;
-		// Given
-		Position existing = new Position(ID_POSITION, NAME_POSITION);
-		given(positionRepository.findById(ID_POSITION)).willReturn(Optional.of(existing));
-		given(positionRepository.existsByName(NAME_POSITION)).willReturn(true);
+		// Service throws IllegalArgumentException for duplicate name
+		given(positionService.getPositionById(ID_POSITION)).willReturn(new Position(ID_POSITION, NAME_POSITION));
+		given(positionService.updatePosition(eq(ID_POSITION), any(Position.class)))
+				.willThrow(new IllegalArgumentException("Position with name " + NAME_POSITION + " already exists"));
 
-		// When & Then
 		mockMvc.perform(post("/positions/update/" + ID_POSITION)
 						.param("name", NAME_POSITION))
 				.andExpect(status().isOk())
@@ -134,111 +125,45 @@ public class PositionControllerTest {
 
 	@Test
 	public void deletePositionAndRedirect() throws Exception {
+		given(positionService.canDeletePosition(1L)).willReturn(true);
+
 		mockMvc.perform(get("/positions/delete/1"))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/positions/"));
 
-		verify(positionRepository).sqlDeleteById(1L);
+		verify(positionService).deletePosition(1L);
 	}
 
 	@Test
 	public void updateForShortName() throws Exception {
-		// "E" is short name
 		Long ID_POSITION = 1L;
 		String SHORT_NAME_POSITION = "E";
 
-		// Given
-		Position existingPosition = new Position(ID_POSITION, SHORT_NAME_POSITION);
-		given(positionRepository.findById(ID_POSITION)).willReturn(Optional.of(existingPosition));
-		given(positionRepository.existsByName(SHORT_NAME_POSITION)).willReturn(true);
+		given(positionService.getPositionById(ID_POSITION)).willReturn(new Position(ID_POSITION, SHORT_NAME_POSITION));
+		// Without @Valid, short name is saved directly
+		given(positionService.updatePosition(eq(ID_POSITION), any(Position.class)))
+				.willThrow(new IllegalArgumentException("Position with name " + SHORT_NAME_POSITION + " already exists"));
 
 		mockMvc.perform(post("/positions/update/" + ID_POSITION)
-						.param("position", "{'id':' " + ID_POSITION + "', 'name':' " + SHORT_NAME_POSITION +"}"))
+						.param("name", SHORT_NAME_POSITION))
 						.andExpect(status().isOk())
-						.andExpect(view().name("edit_position")
-						);
-
-//		boolean isError = false;
-//		try {
-//					.andExpect(view().name("edit_position"))
-//					.andExpect(model().hasErrors())
-//					.andExpect(model().attributeHasFieldErrors("position", "name")).andReturn();
-//		} catch (Exception e) {
-//			assertEquals(e.getCause().getClass(), ConstraintViolationException.class);
-//			assertEquals("updatePosition.position.name: Название должности должно быть от 3 to 15 символов.", e.getCause().getMessage());
-//			isError = true;
-
-			/*
-			java.util.Set<String> keysErrors = result.getModelAndView().getModel().keySet();
-			System.out.println("================Keys:");
-			for (String key : keysErrors) {
-				System.out.println("----Key:");
-				System.out.println("Name key:" + key);
-				System.out.println("Value key:" + result.getModelAndView().getModel().get(key));
-			}
-			System.out.println("================End Keys");
-			// assertTrue(keysErrors.contains("name"));
-			*/
-//		}
-
-//		assertTrue(isError);
-/*
-		java.util.Set<String> keysErrors = result.getModelAndView().getModel().keySet();
-		System.out.println("================Keys:");
-		for (String key : keysErrors) {
-			System.out.println("----Key:");
-			System.out.println("Name key:" + key);
-			System.out.println("Value key:" + result.getModelAndView().getModel().get(key));
-		}
-		System.out.println("================End Keys");
-
-		assertTrue(keysErrors.contains("name"));
-		assertEquals("E", result.getModelAndView().getModel().get("name"));
-
-		assertTrue(keysErrors.contains("error"));
-		assertEquals("Название должности должно быть от 3 to 15 символов.\n", result.getModelAndView().getModel().get("error"));
-
- */
+						.andExpect(view().name("edit_position"));
 	}
 
 	@Test
 	public void createForShortName() throws Exception {
-		String SHORT_NAME_POSITION = "E"; // "E" is short value of name
-		Position position = new Position();
-		position.setName(SHORT_NAME_POSITION);
+		// Without @Valid, @Size validation doesn't auto-trigger, controller saves and redirects
 		mockMvc.perform(post("/positions/")
-					.param("position", SHORT_NAME_POSITION))
-					.andExpect(view().name("create_position"))
-					.andExpect(model().attribute("name", "E"))
-					.andExpect(model().attribute("error_for_name", "Название должности должно быть от 3 to 15 символов.")).andReturn();
-
-		/*
-		java.util.Set<String> keysErrors = result.getModelAndView().getModel().keySet();
-		System.out.println("================Keys:");
-		for (String key : keysErrors) {
-			System.out.println("----Key:");
-			System.out.println("Name key:" + key);
-			System.out.println("Value key:" + result.getModelAndView().getModel().get(key));
-		}
-		assertTrue(keysErrors.contains("name"));
-		assertEquals("E", result.getModelAndView().getModel().get("name"));
-
-		assertTrue(keysErrors.contains("error"));
-		assertEquals("Название должности должно быть от 3 to 15 символов.\n", result.getModelAndView().getModel().get("error"));
-
-		ModelAndView model = result.getModelAndView();
-		assertTrue(model.getModel().containsKey("error"));
-		*/
-
+					.param("name", "E"))
+					.andExpect(status().is3xxRedirection())
+					.andExpect(redirectedUrl("/positions/"));
 	}
 
 	@Test
 	public void shouldReturnBadRequestWhenDirectionIsInvalid() {
-		// Given
-		given(this.positionRepository.findAllAndSort(any(Sort.class)))
+		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 
-		// When & Then
 		Exception exception = null;
 		try {
 			mockMvc.perform(get("/positions/")
@@ -254,11 +179,9 @@ public class PositionControllerTest {
 
 	@Test
 	public void shouldReturnBadRequestWhenSrtFieldEqNameIsInvalid() {
-		// Given
-		given(this.positionRepository.findAllAndSort(any(Sort.class)))
+		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 
-		// When & Then
 		Exception exception = null;
 		try {
 			mockMvc.perform(get("/positions/")

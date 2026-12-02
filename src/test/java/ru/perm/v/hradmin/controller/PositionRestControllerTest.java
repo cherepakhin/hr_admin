@@ -1,52 +1,36 @@
 package ru.perm.v.hradmin.controller;
 
-import ru.perm.v.hradmin.model.Employee;
-import ru.perm.v.hradmin.model.Position;
-import ru.perm.v.hradmin.repository.EmployeeRepository;
-import ru.perm.v.hradmin.repository.PositionRepository;
+import ru.perm.v.hradmin.service.PositionService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.*;
 
 class PositionRestControllerTest {
 
 	@Test
 	void canNotDeletePosition() {
-		PositionRepository mockPositionRepo = mock(PositionRepository.class);
-		EmployeeRepository mockEemployeeRepository = mock(EmployeeRepository.class);
-		Employee employee1 = new Employee();
-		Long EMPLOYEE_ID = 10L;
-		employee1.setId(EMPLOYEE_ID);
-
-        var position = new Position();
+		PositionService mockPositionService = mock(PositionService.class);
 		Long POSITION_ID = 20L;
-		position.setId(POSITION_ID);
-		List<Employee> employees = List.of(employee1);
 
-		Mockito.when(mockEemployeeRepository.findAllByPosition(POSITION_ID)).thenReturn(employees);
+		Mockito.when(mockPositionService.canDeletePosition(POSITION_ID)).thenReturn(false);
 
-		PositionRestController positionRestController = new PositionRestController(mockPositionRepo,mockEemployeeRepository);
-		String answerCanDelete = positionRestController.canDeletePosition(POSITION_ID, any());
+		PositionRestController positionRestController = new PositionRestController(mockPositionService);
+		String answerCanDelete = positionRestController.canDeletePosition(POSITION_ID);
 
 		assertEquals("{\"deleteable\": false}", answerCanDelete);
-
 	}
 
 	@Test
 	void canDeletePosition() {
-		PositionRepository mockPositionRepo = mock(PositionRepository.class);
-		EmployeeRepository mockEemployeeRepository = mock(EmployeeRepository.class);
+		PositionService mockPositionService = mock(PositionService.class);
 		Long POSITION_ID = 20L;
 
-		Mockito.when(mockEemployeeRepository.findAllByPosition(POSITION_ID)).thenReturn(List.of());
+		Mockito.when(mockPositionService.canDeletePosition(POSITION_ID)).thenReturn(true);
 
-		PositionRestController positionRestController = new PositionRestController(mockPositionRepo,mockEemployeeRepository);
-		String answerCanDelete = positionRestController.canDeletePosition(POSITION_ID, any());
+		PositionRestController positionRestController = new PositionRestController(mockPositionService);
+		String answerCanDelete = positionRestController.canDeletePosition(POSITION_ID);
 
 		assertEquals("{\"deleteable\": true}", answerCanDelete);
 	}
