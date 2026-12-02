@@ -80,6 +80,7 @@ public class EmployeeController {
         log.info("Edit employee = {}", employee);
         model.addAttribute("employee", employee);
         model.addAttribute("positions", positionService.getAllPositions(Sort.unsorted()));
+        model.addAttribute("prevPage", "/");
         return NamesView.EDIT_EMPLOYEE;
     }
 
