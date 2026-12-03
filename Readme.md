@@ -1020,7 +1020,7 @@ Type=simple
 User=vasi
 Group=vasi
 ExecReload=/bin/kill -HUP
-ExecStart=/usr/lib/jvm/java-17-openjdk-amd64/bin/java -jar /home/vasi/temp/hradmin-0.0.7.jar --server.port=8989
+ExecStart=/usr/lib/jvm/java-17-openjdk-amd64/bin/java -jar /home/vasi/temp/hr-admin-0.1.0.jar --server.port=8989
 SyslogIdentifier=hradmin
 StandardOutput=file:/var/log/hradmin.stdout.log
 StandardError=file:/var/log/hradmin.stderr.log
@@ -1294,6 +1294,6 @@ Spring Boot 3.3.0 + Freemarker + H2 + Tailwind CSS.
 ./mvnw clean package      # сборка
 ./mvnw test               # тесты
 ./mvnw checkstyle:check   # стиль
-java -jar target/hradmin-0.1.0.jar   # запуск
+java -jar target/hr-admin-0.1.0.jar   # запуск
 ````
 
