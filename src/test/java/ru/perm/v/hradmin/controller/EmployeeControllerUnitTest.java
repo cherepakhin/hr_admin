@@ -22,6 +22,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
@@ -198,7 +199,8 @@ class EmployeeControllerUnitTest {
     @Test
     void showAllEmployees_withoutPositionId_searchesAllPositions() {
         when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
-        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
+        when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(employee())));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "lastName", "asc");
 
@@ -206,26 +208,28 @@ class EmployeeControllerUnitTest {
         verify(model).addAttribute("firstName", "");
         verify(model).addAttribute("sortField", "lastName");
         verify(employeeService, times(1))
-                .searchEmployees(eq(""), eq(""), eq(List.of(1L)), eq(""), any());
+                .searchEmployees(eq(""), eq(""), eq(List.of(1L)), eq(""), any(Pageable.class));
     }
 
     @Test
     void showAllEmployees_withPositionId_searchesOnlyThatPosition() {
         Position other = new Position(2L, "Manager");
         when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position(), other));
-        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
+        when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(employee())));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "lastName", "asc");
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
 
         verify(employeeService, times(1))
-                .searchEmployees(eq(""), eq(""), eq(List.of(2L)), eq(""), any());
+                .searchEmployees(eq(""), eq(""), eq(List.of(2L)), eq(""), any(Pageable.class));
     }
 
     @Test
     void showAllEmployees_sortByPosition_usesPositionName() {
         when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
-        when(employeeService.searchEmployees(any(), any(), anyList(), any(), any())).thenReturn(List.of(employee()));
+        when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(employee())));
 
         String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "position", "asc");
 

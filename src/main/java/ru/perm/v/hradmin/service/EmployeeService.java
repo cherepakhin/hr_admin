@@ -15,7 +15,7 @@ public interface EmployeeService {
     Employee updateEmployee(Long id, Employee employee);
     void deleteEmployee(Long id);
     List<Employee> getEmployeesByPosition(Long positionId);
-    List<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Sort sort);
+    Page<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Pageable pageable);
     Optional<Employee> findByFirstNameAndLastName(String firstName, String lastName);
     Optional<Employee> findByEmail(String email);
     Long getNextId();

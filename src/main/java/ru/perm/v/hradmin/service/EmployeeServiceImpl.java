@@ -71,11 +71,9 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public List<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Sort sort) {
+    public Page<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Pageable pageable) {
         log.info("searchEmployees firstName={} lastName={} positionIds={} email={}", firstName, lastName, positionIds, email);
-        Pageable pageable = PageRequest.of(0, Integer.MAX_VALUE, sort);
-        Page<Employee> page = employeeRepository.findByFiltersAndSort(firstName, lastName, positionIds, email, pageable);
-        return page.getContent();
+        return employeeRepository.findByFiltersAndSort(firstName, lastName, positionIds, email, pageable);
     }
 
     @Override

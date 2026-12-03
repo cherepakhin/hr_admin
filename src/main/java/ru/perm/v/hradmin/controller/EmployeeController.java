@@ -168,14 +168,15 @@ public class EmployeeController {
         log.info("sortField: {}", sortField);
         log.info("direction: {}", direction);
         Sort sort = Sort.by(direction.equals("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
-        log.info(PageRequest.of(page, size, sort).toString());
-        List<Employee> employeeList = employeeService.searchEmployees(
-                firstName, lastName, positions, email, sort);
+        Pageable pageable = PageRequest.of(page, size, sort);
+        log.info(pageable.toString());
+        Page<Employee> employeePage = employeeService.searchEmployees(
+                firstName, lastName, positions, email, pageable);
 
-        model.addAttribute("employees", employeeList);
-        model.addAttribute("currentPage", page);
-        model.addAttribute("totalPages", 1);
-        model.addAttribute("totalElements", (long) employeeList.size());
+        model.addAttribute("employees", employeePage.getContent());
+        model.addAttribute("currentPage", employeePage.getNumber());
+        model.addAttribute("totalPages", employeePage.getTotalPages());
+        model.addAttribute("totalElements", employeePage.getTotalElements());
 
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
