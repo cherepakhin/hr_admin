@@ -1386,3 +1386,78 @@ settings.json — конфигурация разрешений для ИИ (к�
 
 __Программисту не нужно вручную трогать эти файлы. Они игнорируются в обычной разработке и нужны только для работы GigaCode. Можно добавить .gigacode/ в .gitignore, если ещё не добавлено.__
 
+### GIGACODE.MD
+
+Вопрос: Какой был бы GIGACODE.md для текущего проекта в начале разработки?
+Ответ: Вот какой был бы GIGACODE.md в начале разработки этого проекта:
+
+````text
+# HR Admin — GIGACODE Rules
+
+## О проекте
+HR Admin — веб-приложение для управления сотрудниками и должностями.
+Spring Boot 3.3.0 + Freemarker + H2 + Tailwind CSS.
+
+## Стек
+- Java 17
+- Spring Boot 3.3.0 (spring-boot-starter-web, freemarker, data-jpa, validation)
+- H2 (встроенная БД)
+- Freemarker (.ftlh)
+- Tailwind CSS (CDN)
+- JUnit 5 + Mockito + AssertJ
+- MapStruct (static mappers)
+- Lombok (@RequiredArgsConstructor, @Slf4j)
+
+## Архитектура
+Слои: controller → service → repository → model/dto.
+- Controller: только HTTP, без прямой работы с repository.
+- Service: бизнес-логика.
+- Repository: JPA-интерфейсы.
+- DTO: передача данных.
+- Model: сущности JPA.
+- NamesView: константы имён view.
+- Методы — глаголы: `listEmployees`, `createEmployee`, `deletePosition`.
+
+## Код-стайл
+- 4 пробела, строка ≤ 120 символов.
+- Явные типы (без `var`).
+- `final` на параметрах и полях где возможно.
+- Ранний return, без лишних `else`.
+- `@Override` при переопределении.
+- Без комментариев кроме cron, regex, TODO, GWT в тестах.
+- Lombok: `@RequiredArgsConstructor` + `@Slf4j`. Без `@Data`.
+- Static mappers: приватный конструктор, `toDto`/`toEntity`.
+- Exception: unchecked, `@ControllerAdvice` глобально.
+
+## Freemarker
+- Расширение: `.ftlh` (XSS-защита).
+- Все views включают: `<#include "fragments/sidebar.ftl">`.
+- STATIC-ресурсы через `${springMacroRequestContext.contextPath}`.
+- View-имена в константах NamesView.
+
+## Тестирование
+- JUnit 5 + Mockito.
+- `@WebMvcTest(ControllerClass.class)` для контроллеров.
+- `@SpringBootTest` для интеграции.
+- `given/when/then` в тестах.
+- snake_case или camelCase для имён методов.
+- Без рефлексии и бизнес-логики в тестах.
+- JaCoCo: покрытие ≥ 60%.
+
+## Логирование
+- `@Slf4j`, формат: `log.info("[Module] - ACTION: data: {}", value)`.
+- Плейсхолдеры `{}`, без конкатенации.
+- Без sensitive data в логах.
+
+## Безопасность
+- Не читать `.env`, `credentials.json`, `secrets.yaml`.
+- Не выводить секреты в ответах.
+- При изменении авторизации — указывать риски.
+
+## Сборка и запуск
+```bash
+./mvnw clean package      # сборка
+./mvnw test               # тесты
+./mvnw checkstyle:check   # стиль
+java -jar target/hradmin-0.1.0.jar   # запуск
+````
