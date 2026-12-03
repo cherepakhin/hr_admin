@@ -1294,6 +1294,6 @@ Spring Boot 3.3.0 + Freemarker + H2 + Tailwind CSS.
 ./mvnw clean package      # сборка
 ./mvnw test               # тесты
 ./mvnw checkstyle:check   # стиль
-java -jar target/hr-admin-0.1.0.jar   # запуск
+java -jar target/hradmin-0.1.0.jar   # запуск
 ````
 
