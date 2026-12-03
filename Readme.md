@@ -1356,3 +1356,33 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 ````text
 <link rel="apple-touch-icon" href="${springMacroRequestContext.contextPath}/favicon.ico">
 ````
+
+### В каталоге .gigacode/ следующее:
+
+plans/ — пустой каталог для планов реализации задач
+rules/ — содержит файл hradmin_rules.md (дубликат правил проекта из корня)
+settings.json — конфигурация разрешений:
+
+`````text
+{
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw *)",
+      "Agent(general-purpose)"
+    ]
+  },
+  "$version": 4
+}
+`````
+
+разрешены команды ./mvnw * (Maven)
+разрешены агенты general-purpose
+
+__Это служебные папки, их управляет ИИ-ассистент, а не программист.__
+
+plans/ — ИИ сам создаёт и удаляет файлы планов по ходу работы
+rules/ — ИИ читает правила отсюда (дубликат из корня проекта)
+settings.json — конфигурация разрешений для ИИ (какие команды и агенты доступны)
+
+__Программисту не нужно вручную трогать эти файлы. Они игнорируются в обычной разработке и нужны только для работы GigaCode. Можно добавить .gigacode/ в .gitignore, если ещё не добавлено.__
+
