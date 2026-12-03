@@ -30,6 +30,7 @@
 [Запуск как сервис в Linux](#linux_service)<br/>
 [Подключение к MCP сервису для VS Code](#mcp_vscode)<br/>
 [Задание RULES для gigacode агента](#rules_agent)<br/>
+[GigaIde в облаке](#gigaide_cloud)<br/>
 [Ввод голосом](#voice_input)<br/>
 [Об авторизации](#about_auth)<br/>
 [Загрузка файлов](#load_files)<br/>
@@ -1264,10 +1265,23 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 ````
 
 <a id="rules_agent"></a>
-### RULES для gigacode агента
+### AGENTS.MD
 
-Правила находятся в файле [AGENTS.md](AGENTS.md)
+__Вопрос:__ Используется ли файл AGENTS.md инструментами разработки ИИ?
+__Ответ:__ Да, AGENTS.md читается ИИ-ассистентом как источник правил проекта. 
+Это видно из начального контекста — правила из этого файла (код-стайл, Lombok, аннотации, мапперы, исключения, тестирование, логирование) применяются к моей работе.
+По сути, __AGENTS.md — это основной файл правил для ИИ-агентов в проекте__. В Readme.md он даже упоминается в секции #rules_agent.
+Аналогично работают и другие rule-файлы:
 
+__Вопрос:__ можно удалить hradmin_rules.md ?
+__Ответ:__ Да, можно. hradmin_rules.md — дубликат правил, которые уже есть в AGENTS.md. В нём всего 3 секции (архитектура, тестирование, безопасность) — всё это уже покрыто в AGENTS.md.
+
+__удалил в результате. НО: Он существует только в .gigacode/rules/hradmin_rules.md — это служебная копия для ИИ, её трогать не нужно.__ 
+
+В итоге [AGENTS.md](AGENTS.md) — главный источник конвенций для ИИ-инструментов в этом проекте.
+
+
+Другой пример AGENTS.md (скачал откуда-то):
 ````text
 # Правила проекта
 ## Архитектура
@@ -1284,8 +1298,6 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 - Не выводи секреты и токены в ответах.
 - При изменении авторизации указывай возможные риски.
 ````
-
-(скачал откуда-то)
 
 Итоговые правила (prompt: "покажи rules для агента"):
 
@@ -1324,7 +1336,10 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 - View-имена храним в интерфейсе `NamesView`
 ````
 
-Из GigaIde в облаке https://gigaide-dc9f0332-248f-4c32-954e-d029312d17ee.containerapps.ru/proxy/8089/hr_admin/https://gigaide-dc9f0332-248f-4c32-954e-d029312d17ee.containerapps.ru/proxy/8089/hr_admin/
+<a id="gigaide_cloud"></a>
+### GigaIde в облаке
+
+GigaIde в облаке https://gigaide-dc9f0332-248f-4c32-954e-d029312d17ee.containerapps.ru/proxy/8089/hr_admin/https://gigaide-dc9f0332-248f-4c32-954e-d029312d17ee.containerapps.ru/proxy/8089/hr_admin/
 
 <a id="voice_input"></a>
 ### Ввод голосом
@@ -1388,8 +1403,8 @@ __Программисту не нужно вручную трогать эти 
 
 ### GIGACODE.MD
 
-Вопрос: Какой был бы GIGACODE.md для текущего проекта в начале разработки?
-Ответ: Вот какой был бы GIGACODE.md в начале разработки этого проекта:
+__Вопрос:__ Какой был бы GIGACODE.md для текущего проекта в начале разработки?
+__Ответ:__ Вот какой был бы GIGACODE.md в начале разработки этого проекта:
 
 ````text
 # HR Admin — GIGACODE Rules
@@ -1461,3 +1476,4 @@ Spring Boot 3.3.0 + Freemarker + H2 + Tailwind CSS.
 ./mvnw checkstyle:check   # стиль
 java -jar target/hradmin-0.1.0.jar   # запуск
 ````
+
