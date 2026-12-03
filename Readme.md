@@ -1264,9 +1264,9 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 ````
 
 <a id="rules_agent"></a>
-### Задание RULES для gigacode агента
+### RULES для gigacode агента
 
-Правила находятся в файле [.gigacode/rules/hradmin_rules.md](.gigacode/rules/hradmin_rules)
+Правила находятся в файле [AGENTS.md](AGENTS.md)
 
 ````text
 # Правила проекта
@@ -1309,7 +1309,7 @@ Log файлы в /var/log/hradmin.stderr.log , /var/log/hradmin.stdout.log .
 - Не выводи секреты и токены в ответах
 - При изменении авторизации указывай возможные риски
 
-## Код-стайл (AGENTS.md)
+## Код-стайл [AGENTS.md](./AGENTS.md)
 - Индентация: 4 пробела
 - Максимальная длина строки: 120 символов
 - Используй IntelliJ IDEA default code style для Java
