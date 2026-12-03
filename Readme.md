@@ -295,7 +295,7 @@ export JAVA_HOME=/usr/lib/jvm/java-1.17.0-openjdk-amd64
 ./mvnw clean package
 ````
 
-Собранный __FAT__ jar будет в target/hr-admin-0.0.3.jar
+Собранный __FAT__ jar будет в target/hr-admin-0.1.0.jar
 
 Использован __org.springframework.boot:spring-boot-maven-plugin__ .
 
@@ -317,13 +317,13 @@ git clone -b v0.0.7 https://github.com/cherepakhin/hr_admin
 ### Запуск
 
 ````shell
- /usr/lib/jvm/java-1.17.0-openjdk-amd64/bin/java -jar target/hr-admin-0.0.3.jar
+ /usr/lib/jvm/java-1.17.0-openjdk-amd64/bin/java -jar target/hr-admin-0.1.0.jar
 ````
 
 Запуск на другом порту:
 
 ````shell
-/usr/lib/jvm/java-1.17.0-openjdk-amd64/bin/java -jar target/hr-admin-0.0.3.jar --server.port=8089
+/usr/lib/jvm/java-1.17.0-openjdk-amd64/bin/java -jar target/hr-admin-0.1.0.jar --server.port=8089
 ````
 
 <a id="use"></a>
@@ -336,7 +336,7 @@ git clone -b v0.0.7 https://github.com/cherepakhin/hr_admin
 Для запуска выполнить на v.perm.ru:
 
 ````shell
-/usr/lib/jvm/java-17-openjdk-amd64/bin/java -jar ./hr-admin-0.0.3.jar  --server.port=8089
+/usr/lib/jvm/java-17-openjdk-amd64/bin/java -jar ./hr-admin-0.1.0.jar  --server.port=8089
 ````
 
 Открыть [https://v.perm.ru:8089/](https://v.perm.ru:8089/)
@@ -1335,6 +1335,8 @@ __удалил в результате. НО: Он существует толь
 - Для шаблонов используем FreeMarker с расширением `.ftlh`
 - View-имена храним в интерфейсе `NamesView`
 ````
+
+__GIGACODE.md — краткая сводка (18 строк, 3 секции), AGENTS.md — детальный справочник (130+ строк).__
 
 <a id="gigaide_cloud"></a>
 ### GigaIde в облаке
