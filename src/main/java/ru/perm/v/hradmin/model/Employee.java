@@ -23,9 +23,9 @@ public class Employee {
     private String lastName = "";
     @Size(min = 5, max = 20, message = "Email должен быть указан")
     private String email = "";
-    @ManyToOne(fetch = FetchType.EAGER) // EAGER!!! - атрибут нужен всегда, нет смысла его делать lazy
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "position_id", nullable = false)
-    private Position position = new Position(-1L, "");
+    private Position position;
 
     public Employee() {
     }
