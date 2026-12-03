@@ -21,9 +21,9 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     @Query("select COALESCE(max(id)+1, 1) from Position")
     Long getNextId();
 
-    @Modifying
-    @Query("delete from Position where id= :id")
-    void sqlDeleteById(@Param("id") long positionId);
+    @Modifying(clearAutomatically = true)
+    @Query("delete from Position where id = :id")
+    void sqlDeleteById(@Param("id") Long id);
 
     @Query("select p from Position p")
     List<Position> findAllAndSort(Sort sort);
