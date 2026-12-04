@@ -76,7 +76,6 @@ class EmployeeControllerUnitTest {
     @Test
     void createEmployee_validEmployee_savesAndRedirects() {
         Employee employee = employee();
-        when(positionService.getAll()).thenReturn(List.of(position()));
         when(employeeService.createEmployee(employee)).thenReturn(employee);
 
         String view = controller.createEmployee(employee, model);

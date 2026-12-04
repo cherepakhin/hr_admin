@@ -61,8 +61,6 @@ public class EmployeeController {
     @PostMapping("/")
     public String createEmployee(@org.springframework.web.bind.annotation.ModelAttribute Employee employee, Model model) {
         log.info("createEmployee {}:", employee);
-        model.addAttribute("positions", positionService.getAll());
-        log.info("createEmployee {}:", employee);
         employeeService.createEmployee(employee);
         return "redirect:/";
     }
