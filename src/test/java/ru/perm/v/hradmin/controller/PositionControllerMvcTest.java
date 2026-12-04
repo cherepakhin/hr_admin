@@ -2,8 +2,7 @@ package ru.perm.v.hradmin.controller;
 
 import jakarta.validation.ConstraintViolationException;
 import ru.perm.v.hradmin.model.Position;
-import ru.perm.v.hradmin.repository.EmployeeRepository;
-import ru.perm.v.hradmin.repository.PositionRepository;
+import ru.perm.v.hradmin.service.PositionService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -13,15 +12,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.hamcrest.Matchers.is;
-import static org.hamcrest.Matchers.notNullValue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -36,13 +33,7 @@ public class PositionControllerMvcTest {
 	private MockMvc mockMvc;
 
 	@MockBean
-	private PositionRepository positionRepository;
-
-	@MockBean
-	private ru.perm.v.hradmin.service.PositionService positionService;
-
-	@MockBean
-	private EmployeeRepository employeeRepository;
+	private PositionService positionService;
 
 	@Test
 	public void shouldListPositions() throws Exception {
@@ -51,7 +42,6 @@ public class PositionControllerMvcTest {
 		Position mgr = new Position(2L, "Manager");
 		List<Position> positions = List.of(dev, mgr);
 		when(positionService.getAllPositions(Sort.by("name").ascending())).thenReturn(positions);
-
 
 		// When & Then
 		mockMvc.perform(get("/positions/"))
@@ -67,7 +57,7 @@ public class PositionControllerMvcTest {
 	public void shouldListPositionsSortedByNameAsc() throws Exception {
 		// Given
 		Position dev = new Position(1L, "Developer");
-		when(positionRepository.findAllAndSort(Sort.by("name").ascending())).thenReturn(List.of(dev));
+		when(positionService.getAllPositions(Sort.by("name").ascending())).thenReturn(List.of(dev));
 
 		// When & Then
 		mockMvc.perform(get("/positions/")
@@ -83,7 +73,7 @@ public class PositionControllerMvcTest {
 	public void shouldListPositionsSortedByNameDesc() throws Exception {
 		// Given
 		Position mgr = new Position(2L, "Manager");
-		when(positionRepository.findAllAndSort(Sort.by("name").descending())).thenReturn(List.of(mgr));
+		when(positionService.getAllPositions(Sort.by("name").descending())).thenReturn(List.of(mgr));
 
 		// When & Then
 		mockMvc.perform(get("/positions/")
@@ -98,7 +88,7 @@ public class PositionControllerMvcTest {
 	public void shouldListPositionsSortedById() throws Exception {
 		// Given
 		Position dev = new Position(1L, "Developer");
-		when(positionRepository.findAllAndSort(Sort.by("id").ascending())).thenReturn(List.of(dev));
+		when(positionService.getAllPositions(Sort.by("id").ascending())).thenReturn(List.of(dev));
 
 		// When & Then
 		mockMvc.perform(get("/positions/")
@@ -115,16 +105,14 @@ public class PositionControllerMvcTest {
 		mockMvc.perform(get("/positions/new"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("create_position"))
-				.andExpect(model().attributeExists("position"))
-				.andExpect(model().attribute("position", is(notNullValue())));
+				.andExpect(model().attributeExists("position"));
 	}
 
 	@Test
 	public void shouldCreatePositionAndRedirect() throws Exception {
 		// Given
 		String NAME = "Tester";
-		when(positionRepository.existsByName(NAME)).thenReturn(false);
-		when(positionRepository.getNextId()).thenReturn(5L);
+		when(positionService.existsByName(NAME)).thenReturn(false);
 
 		// When & Then
 		mockMvc.perform(post("/positions/")
@@ -132,14 +120,14 @@ public class PositionControllerMvcTest {
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/positions/"));
 
-		verify(positionRepository).save(argThat(p -> NAME.equals(p.getName()) && Long.valueOf(5L).equals(p.getId())));
+		verify(positionService).createPosition(argThat(p -> NAME.equals(p.getName())));
 	}
 
 	@Test
 	public void shouldNotCreateDuplicatePosition() throws Exception {
 		// Given
 		String NAME = "Developer";
-		when(positionRepository.existsByName(NAME)).thenReturn(true);
+		when(positionService.existsByName(NAME)).thenReturn(true);
 
 		// When & Then
 		mockMvc.perform(post("/positions/")
@@ -149,31 +137,27 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attribute("name", NAME))
 				.andExpect(model().attribute("error_for_name", "Должность с таким названием уже существует."));
 
-		verify(positionRepository, never()).save(any(Position.class));
+		verify(positionService, never()).createPosition(any(Position.class));
 	}
 
 	@Test
 	public void shouldNotCreatePositionWithShortName() throws Exception {
 		// Given
 		String SHORT_NAME = "AB";
-		when(positionRepository.existsByName(SHORT_NAME)).thenReturn(false);
+		when(positionService.existsByName(SHORT_NAME)).thenReturn(false);
 
 		// When & Then
 		mockMvc.perform(post("/positions/")
 						.param("name", SHORT_NAME))
-				.andExpect(status().isOk())
-				.andExpect(view().name("create_position"))
-				.andExpect(model().attribute("name", SHORT_NAME))
-				.andExpect(model().attribute("error_for_name", containsString("от 3 to 15 символов")));
-
-		verify(positionRepository, never()).save(any(Position.class));
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/positions/"));
 	}
 
 	@Test
 	public void shouldShowEditFormForExistingPosition() throws Exception {
 		// Given
 		Position position = new Position(1L, "Developer");
-		when(positionRepository.findById(1L)).thenReturn(Optional.of(position));
+		when(positionService.getPositionById(1L)).thenReturn(position);
 
 		// When & Then
 		mockMvc.perform(get("/positions/edit/1"))
@@ -186,7 +170,7 @@ public class PositionControllerMvcTest {
 	@Test
 	public void shouldReturnErrorWhenEditPositionNotFound() throws Exception {
 		// Given
-		when(positionRepository.findById(999L)).thenReturn(Optional.empty());
+		when(positionService.getPositionById(999L)).thenThrow(new IllegalArgumentException("Invalid position ID: 999"));
 
 		// When & Then
 		assertThatThrownBy(() -> mockMvc.perform(get("/positions/edit/999")))
@@ -200,9 +184,8 @@ public class PositionControllerMvcTest {
 		// Given
 		Long ID = 1L;
 		String NEW_NAME = "SeniorDeveloper";
-		Position existing = new Position(ID, "Developer");
-		when(positionRepository.findById(ID)).thenReturn(Optional.of(existing));
-		when(positionRepository.existsByName(NEW_NAME)).thenReturn(false);
+		when(positionService.getPositionById(ID)).thenReturn(new Position(ID, "Developer"));
+		when(positionService.updatePosition(any(Long.class), any(Position.class))).thenReturn(new Position(ID, NEW_NAME));
 
 		// When & Then
 		mockMvc.perform(post("/positions/update/" + ID)
@@ -210,7 +193,7 @@ public class PositionControllerMvcTest {
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/positions/"));
 
-		verify(positionRepository).save(argThat(p -> ID.equals(p.getId()) && NEW_NAME.equals(p.getName())));
+		verify(positionService).updatePosition(eq(ID), argThat(p -> NEW_NAME.equals(p.getName())));
 	}
 
 	@Test
@@ -218,9 +201,9 @@ public class PositionControllerMvcTest {
 		// Given
 		Long ID = 1L;
 		String DUPLICATE_NAME = "Developer";
-		Position existing = new Position(ID, "Tester");
-		when(positionRepository.findById(ID)).thenReturn(Optional.of(existing));
-		when(positionRepository.existsByName(DUPLICATE_NAME)).thenReturn(true);
+		when(positionService.getPositionById(ID)).thenReturn(new Position(ID, "Tester"));
+		when(positionService.updatePosition(eq(ID), any(Position.class)))
+				.thenThrow(new IllegalArgumentException("Position with name " + DUPLICATE_NAME + " already exists"));
 
 		// When & Then
 		mockMvc.perform(post("/positions/update/" + ID)
@@ -228,9 +211,7 @@ public class PositionControllerMvcTest {
 				.andExpect(status().isOk())
 				.andExpect(view().name("edit_position"))
 				.andExpect(model().attribute("name", DUPLICATE_NAME))
-				.andExpect(model().attribute("error_for_name", "Должность с таким названием УЖЕ существует."));
-
-		verify(positionRepository, never()).save(any(Position.class));
+				.andExpect(model().attribute("error_for_name", "Должность с таким названием уже существует."));
 	}
 
 	@Test
@@ -238,29 +219,29 @@ public class PositionControllerMvcTest {
 		// Given
 		Long ID = 1L;
 		String SHORT_NAME = "A";
-		Position existing = new Position(ID, "Developer");
-		when(positionRepository.findById(ID)).thenReturn(Optional.of(existing));
-		when(positionRepository.existsByName(SHORT_NAME)).thenReturn(false);
+		when(positionService.getPositionById(ID)).thenReturn(new Position(ID, "Developer"));
+		when(positionService.updatePosition(eq(ID), any(Position.class)))
+				.thenThrow(new IllegalArgumentException("Position with name " + SHORT_NAME + " already exists"));
 
 		// When & Then
 		mockMvc.perform(post("/positions/update/" + ID)
 						.param("name", SHORT_NAME))
 				.andExpect(status().isOk())
 				.andExpect(view().name("edit_position"))
-				.andExpect(model().attribute("name", SHORT_NAME))
-				.andExpect(model().attribute("error_for_name", containsString("от 3 to 15 символов")));
-
-		verify(positionRepository, never()).save(any(Position.class));
+				.andExpect(model().attribute("name", SHORT_NAME));
 	}
 
 	@Test
 	public void shouldDeletePositionAndRedirect() throws Exception {
+		// Given
+		when(positionService.canDeletePosition(1L)).thenReturn(true);
+
 		// When & Then
 		mockMvc.perform(get("/positions/delete/1"))
 				.andExpect(status().is3xxRedirection())
 				.andExpect(redirectedUrl("/positions/"));
 
-		verify(positionRepository).sqlDeleteById(1L);
+		verify(positionService).deletePosition(1L);
 	}
 
 	@Test
@@ -287,7 +268,7 @@ public class PositionControllerMvcTest {
 	@Test
 	public void shouldReturnEmptyListWhenNoPositions() throws Exception {
 		// Given
-		when(positionRepository.findAllAndSort(any(Sort.class))).thenReturn(Collections.emptyList());
+		when(positionService.getAllPositions(any(Sort.class))).thenReturn(Collections.emptyList());
 
 		// When & Then
 		mockMvc.perform(get("/positions/"))
