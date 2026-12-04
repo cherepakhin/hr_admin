@@ -39,6 +39,9 @@ public class PositionControllerMvcTest {
 	private PositionRepository positionRepository;
 
 	@MockBean
+	private ru.perm.v.hradmin.service.PositionService positionService;
+
+	@MockBean
 	private EmployeeRepository employeeRepository;
 
 	@Test
@@ -47,7 +50,8 @@ public class PositionControllerMvcTest {
 		Position dev = new Position(1L, "Developer");
 		Position mgr = new Position(2L, "Manager");
 		List<Position> positions = List.of(dev, mgr);
-		when(positionRepository.findAllAndSort(any(Sort.class))).thenReturn(positions);
+		when(positionService.getAllPositions(Sort.by("name").ascending())).thenReturn(positions);
+
 
 		// When & Then
 		mockMvc.perform(get("/positions/"))
