@@ -76,7 +76,7 @@ class EmployeeControllerUnitTest {
     @Test
     void createEmployee_validEmployee_savesAndRedirects() {
         Employee employee = employee();
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
         when(employeeService.createEmployee(employee)).thenReturn(employee);
 
         String view = controller.createEmployee(employee, model);
@@ -90,7 +90,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void showCreateForm_addsAttributesAndReturnsView() {
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
 
         String view = controller.showCreateForm(model);
 
@@ -104,7 +104,7 @@ class EmployeeControllerUnitTest {
         Employee employee = employee();
         employee.setId(1L);
         when(employeeService.getEmployeeById(1L)).thenReturn(employee);
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
 
         String view = controller.showEditForm(1L, model);
 
@@ -188,7 +188,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void showFilterPage_addsPositionsAndReturnsView() {
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
 
         String view = controller.showFilterPage(model);
 
@@ -198,7 +198,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void showAllEmployees_withoutPositionId_searchesAllPositions() {
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
@@ -214,7 +214,7 @@ class EmployeeControllerUnitTest {
     @Test
     void showAllEmployees_withPositionId_searchesOnlyThatPosition() {
         Position other = new Position(2L, "Manager");
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position(), other));
+        when(positionService.getAll()).thenReturn(List.of(position(), other));
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
@@ -227,7 +227,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void showAllEmployees_sortByPosition_usesPositionName() {
-        when(positionService.getAllPositions(Sort.unsorted())).thenReturn(List.of(position()));
+        when(positionService.getAll()).thenReturn(List.of(position()));
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Sort;
 import java.util.List;
 
 public interface PositionService {
+    List<Position> getAll();
     List<Position> getAllPositions(Sort sort);
     Position getPositionById(Long id);
     Position createPosition(Position position);

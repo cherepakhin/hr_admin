@@ -54,14 +54,14 @@ public class EmployeeController {
     public String showCreateForm(@NotNull Model model) {
         log.info("showCreateForm");
         model.addAttribute("employee", new Employee());
-        model.addAttribute("positions", positionService.getAllPositions(Sort.unsorted()));
+        model.addAttribute("positions", positionService.getAll());
         return NamesView.CREATE_EMPLOYEE;
     }
 
     @PostMapping("/")
     public String createEmployee(@org.springframework.web.bind.annotation.ModelAttribute Employee employee, Model model) {
         log.info("createEmployee {}:", employee);
-        model.addAttribute("positions", positionService.getAllPositions(Sort.unsorted()));
+        model.addAttribute("positions", positionService.getAll());
         log.info("createEmployee {}:", employee);
         employeeService.createEmployee(employee);
         return "redirect:/";
@@ -79,7 +79,7 @@ public class EmployeeController {
         log.info("/employees/edit/{id}");
         log.info("Edit employee = {}", employee);
         model.addAttribute("employee", employee);
-        model.addAttribute("positions", positionService.getAllPositions(Sort.unsorted()));
+        model.addAttribute("positions", positionService.getAll());
         model.addAttribute("prevPage", "/");
         return NamesView.EDIT_EMPLOYEE;
     }
@@ -131,7 +131,7 @@ public class EmployeeController {
     @GetMapping("/filter_employees")
     public String showFilterPage(Model model) {
         log.info("showFilterPage");
-        model.addAttribute("positions", positionService.getAllPositions(Sort.unsorted()));
+        model.addAttribute("positions", positionService.getAll());
         return NamesView.FILTER_EMPLOYEES;
     }
 
@@ -155,7 +155,7 @@ public class EmployeeController {
         log.info("sortField: {}", sortField);
         log.info("direction: {}", direction);
 
-        List<Long> positions = positionService.getAllPositions(Sort.unsorted()).stream()
+        List<Long> positions = positionService.getAll().stream()
                 .map(Position::getId)
                 .collect(Collectors.toList());
         log.debug("positions: {}", positions);
