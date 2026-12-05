@@ -1,5 +1,6 @@
 package ru.perm.v.hradmin.model;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
@@ -21,7 +22,7 @@ public class Employee {
     private String firstName = "";
     @Size(min = 3, max = 20, message = "Фамилия должна быть от 3 до 20 символов")
     private String lastName = "";
-    @Size(min = 5, max = 20, message = "Email должен быть указан")
+    @Email(message = "Email должен быть валидным (например user@example.com)")
     private String email = "";
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "position_id", nullable = false)
