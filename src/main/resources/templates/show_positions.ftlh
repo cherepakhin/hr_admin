@@ -165,9 +165,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                         </svg>
                                     </a>
-                                    <!-- Delete Position with Confirmation -->
-                                    <!-- onclick="openDeleteModal(${position.id})" -->
-                                    <button onclick="canDeletePosition(${position.id}, '${position.name}')";
+                                    <button onclick="canDeletePosition(${position.id}, '${position.name}')"
                                         title="Удалить должность"
                                         class="text-sky-900 hover:text-sky-700 hover:bg-red-100 font-medium text-sm transition flex items-center gap-1">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-red-600" fill="none" viewBox="-4 -4 30 30" stroke="currentColor">
@@ -195,16 +193,7 @@
             <p>Вы уверены, что хотите удалить "<span id="deleteName" class="font-medium"></span>"?</p>
             <div class="modal-actions">
                 <button onclick="closeDeleteModal()" class="btn-cancel">Отмена</button>
-                <!-- РАБОТАЕТ УДАЛЕНИЕ, ДИАЛОГ ЗАКРЫВАЕТСЯ. НО НЕ ОБНОВЛЯЕТСЯ !!! ПОСЛЕ УДАЛЕНИЯ-->
-                <!-- не важно что onclick="deletePosition(4)", ссылка будет заменена в openDeleteModal -->
-                <!-- НЕ УДАЛЯТЬ. Оставить для примера -->
-                <!-- <button id="confirmDeleteBtn" type="button" onclick="deletePosition(4)" class="btn-delete">Удалить</button> -->
-
-                <!-- РАБОТАЕТ УДАЛЕНИЕ, ДИАЛОГ ЗАКРЫВАЕТСЯ. ОБНОВЛЕНИЕ ПОСЛЕ УДАЛЕНИЯ ПРОИСХОДИТ !!! -->
-                <!-- НЕ ВАЖНО !!! что href=".../delete/4",  ссылка будет заменена в  <button onclick="openDeleteModal({position.id})" См. выше в списке отображения должностей -->
                 <a id='link_delete_a' class="btn-delete" href="${springMacroRequestContext.contextPath}/positions/delete/{position.id}">Удалить</a>
-                <!-- href будет установлено в async function openDeleteModal(id) (см.ниже) -->
-                <!--<a id='link_delete_a' class="btn-delete" href="">Delete</a>-->
             </div>
         </div>
     </div>
@@ -227,33 +216,16 @@
 
     <script>
         async function canDeletePosition(id, name) {
-            // delete action
-            console.log(`canDeletePosition: Can be deleted for id=` + id);
             const response = await fetch("${springMacroRequestContext.contextPath}/rest/positions/can_delete/" + id);
-            const responseText = await response.text();
-            console.log("canDeletePosition: response can_delete:");
-            console.log(responseText);
-            const answer = JSON.parse(responseText);
-            console.log(answer);
-            if(answer.deleteable == false) {
-                console.log("BOOL answer.deleteable == false");
-            }
-            if(answer.deleteable == true) {
-                console.log("BOOL answer.deleteable == true");
-            }
-            if(answer.deleteable) {
-                console.log("can be deteted bool answer.deleteable=true if(answer.deleteable)");
+            const answer = JSON.parse(await response.text());
+            if (answer.deleteable) {
                 openDeleteModal(id, name);
             } else {
-                console.log("canNOT be deteted bool answer.deleteable=true if(!answer.deleteable)");
                 openCanNotBeDeleteModal(id, name);
             }
         }
 
-        async function openCanNotBeDeleteModal(position) {
-            // url - ${springMacroRequestContext.contextPath}/positions
-            console.log("openCanNotBeDeleteModal: id=" + position.id);
-
+        async function openCanNotBeDeleteModal() {
             const modal = document.getElementById('canNotDeleteModal');
             modal.style.display = 'flex';
             setTimeout(() => modal.classList.add('show'), 10);
@@ -261,59 +233,12 @@
         }
 
         async function openDeleteModal(id, name) {
-            // url - ${springMacroRequestContext.contextPath}/positions
-            console.log("openDeleteModal: id=" + id);
-            console.log("${springMacroRequestContext.contextPath}/rest/positions/delete/" + id);
             document.getElementById('deleteName').textContent = name;
-
-            // так тоже можно с другим вариантом кнопки. (см.выше). Не удалять, оставить для примера
-            // document.getElementById('confirmDeleteBtn').onclick = "deletePosition("+id+")";
-            // удаление через GET ссылку
             document.getElementById('link_delete_a').href = "${springMacroRequestContext.contextPath}/positions/delete/" + id;
 
-            // delete action
-            console.log(`Can be deleted for id=` + id);
-            // Запрос к backend для удаление позиции
-            const response = await fetch("${springMacroRequestContext.contextPath}/rest/positions/can_delete/" + id);
-            const responseText = await response.text();
-            console.log("response can_delete:");
-            console.log(responseText);
-            const answerJson = JSON.parse(responseText);
-            console.log("receive answerJson:");
-            console.log(answerJson);
-            console.log("answerJson.deleteable:");
-            console.log(answerJson.deleteable);
-            console.log("answerJson");
-            console.log(answerJson);
-            if(answerJson.deleteable == true) {
-                console.log("set on click to confirm DELETE");
-                console.log("${springMacroRequestContext.contextPath}/positions/delete/" + id);
-                // Не удалять. Оставить для примера
-                //const btn = document.getElementById('confirmDeleteBtn');
-                //btn.onclick = function() {
-                //    console.log('!!!');
-                //    console.log("deleting id=" + id);
-                //    const xhr = new XMLHttpRequest();
-                //    xhr.open('GET', "${springMacroRequestContext.contextPath}/positions/delete/" + id, false); // синхронный запрос
-                //    xhr.send();
-                //    closeDeleteModal();
-                //};
-                // btn.onclick = "deletePosition("+"${springMacroRequestContext.contextPath}/positions/delete/" + id+")";
-            } else {
-                console.log("can not be_deleted");
-            }
-            //console.log(`Can be deleted response:` + response);
-            //if (response.ok) {
-            //    console.log(`Can be deleted response:` + response);
-            //    console.log(response);
-            //    let json = response.json();
-            //} else {
-            //    alert("Ошибка HTTP: " + response.status);
-            //}
             const modal = document.getElementById('deleteModal');
             modal.style.display = 'flex';
             setTimeout(() => modal.classList.add('show'), 10);
-            // Скрытие диалогового окна после удаления
             document.body.style.overflow = 'hidden';
         }
 
@@ -334,29 +259,6 @@
             }, 300);
             document.body.style.overflow = '';
         }
-
-        function deletePosition(id) {
-            // Работает удаление
-            console.log("Deleting...");
-            console.log(id);
-            // console.log("${springMacroRequestContext.contextPath}/rest/positions/delete/" + id);
-
-            const modal = document.getElementById('deleteModal');
-            modal.classList.remove('show');
-            setTimeout(() => {
-               modal.style.display = 'none';
-            }, 300);
-
-            // console.log(document.getElementById('confirmDeleteBtn').href);
-            // const xhr = new XMLHttpRequest();
-            // xhr.open('GET', document.getElementById('confirmDeleteBtn').href, false); // синхронный запрос
-            // xhr.send();
-
-            // document.body.style.overflow = '';
-
-            //location.reload();
-        }
-
     </script>
 
     <!-- Include Bottom Navigation Fragment (mobile only) -->
