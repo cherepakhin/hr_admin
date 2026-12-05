@@ -16,7 +16,6 @@ public class PositionRestController {
 
     private final PositionService positionService;
 
-    @Autowired
     public PositionRestController(PositionService positionService) {
         this.positionService = positionService;
     }
