@@ -29,11 +29,13 @@ public class EmployeeController {
 
     private static final String defaultSortField = Fields.ID;
 
-    @Autowired
-    private EmployeeService employeeService;
+    private final EmployeeService employeeService;
+    private final PositionService positionService;
 
-    @Autowired
-    private PositionService positionService;
+    public EmployeeController(EmployeeService employeeService, PositionService positionService) {
+        this.employeeService = employeeService;
+        this.positionService = positionService;
+    }
 
     @org.springframework.web.bind.annotation.GetMapping("/")
     public String listEmployees(Model model,
