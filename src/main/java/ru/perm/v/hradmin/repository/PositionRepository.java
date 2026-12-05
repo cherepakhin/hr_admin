@@ -26,7 +26,7 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     void sqlDeleteById(@Param("id") Long id);
 
     @Query("select p from Position p")
-    List<Position> findAllAndSort(Sort sort);
+    List<Position> findAll(Sort sort);
 
     List<Position> findPositionByName(String name);
 

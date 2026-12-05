@@ -228,7 +228,7 @@ public class PositionRepositoryDataJpaTest {
 		Position positon2 = new Position(2L, "NAME_2");
 		positionRepository.save(positon2);
 
-		List<Position> positions = positionRepository.findAllAndSort(Sort.by(Sort.Direction.ASC, "id"));
+		List<Position> positions = positionRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
 		System.out.println(positions.size());
 		assertThat(positions).hasSize(2);
 	}
@@ -240,7 +240,7 @@ public class PositionRepositoryDataJpaTest {
 		Position positon2 = new Position(2L, "NAME_100");
 		positionRepository.save(positon2);
 
-		List<Position> positions = positionRepository.findAllAndSort(Sort.by(Sort.Direction.ASC, "name"));
+		List<Position> positions = positionRepository.findAll(Sort.by(Sort.Direction.ASC, "name"));
 
 		assertThat(positions).hasSize(2);
 		assertThat(positions.get(0).getName()).isEqualTo("NAME_100");
@@ -252,7 +252,7 @@ public class PositionRepositoryDataJpaTest {
 		positionRepository.save(new Position(1L, "NAME_200"));
 		positionRepository.save(new Position(2L, "NAME_100"));
 
-		List<Position> positions = positionRepository.findAllAndSort(Sort.by(Sort.Direction.DESC, "name"));
+		List<Position> positions = positionRepository.findAll(Sort.by(Sort.Direction.DESC, "name"));
 
 		assertThat(positions).hasSize(2);
 		assertThat(positions.get(0).getName()).isEqualTo("NAME_200");

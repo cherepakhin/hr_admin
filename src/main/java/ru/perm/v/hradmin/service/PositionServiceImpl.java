@@ -28,7 +28,7 @@ public class PositionServiceImpl implements PositionService {
     @Override
     public List<Position> getAll() {
         log.info("getAll");
-        List<Position> positions = positionRepository.findAllAndSort(Sort.by(Sort.Direction.ASC, "id"));
+        List<Position> positions = positionRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
         if (positions == null || positions.isEmpty()) {
             positions = List.of();
         }
@@ -38,7 +38,7 @@ public class PositionServiceImpl implements PositionService {
     @Override
     public List<Position> getAllPositions(Sort sort) {
         log.info("getAllPositions");
-        List<Position> positions = positionRepository.findAllAndSort(sort);
+        List<Position> positions = positionRepository.findAll(sort);
         if (positions == null || positions.isEmpty()) {
             positions = List.of();
         }

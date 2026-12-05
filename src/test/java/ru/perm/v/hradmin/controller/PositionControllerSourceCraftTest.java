@@ -60,7 +60,7 @@ class PositionControllerSourceCraftTest {
 	@Test
 	void listPositions_whenAsc_returnsViewWithAttributes() throws Exception {
 		List<Position> positions = Arrays.asList(sample);
-		given(positionRepository.findAllAndSort(any(Sort.class))).willReturn(positions);
+		given(positionRepository.findAll(any(Sort.class))).willReturn(positions);
 
 		mockMvc.perform(get("/positions/")
 						.param("sortField", "name")
@@ -74,7 +74,7 @@ class PositionControllerSourceCraftTest {
 
 	@Test
 	void listPositions_whenDesc_returnsView() throws Exception {
-		given(positionRepository.findAllAndSort(any(Sort.class))).willReturn(Collections.emptyList());
+		given(positionRepository.findAll(any(Sort.class))).willReturn(Collections.emptyList());
 
 		mockMvc.perform(get("/positions/")
 						.param("sortField", "name")
@@ -86,7 +86,7 @@ class PositionControllerSourceCraftTest {
 
 	@Test
 	void listPositions_whenRepositoryReturnsNull_returnsEmptyList() throws Exception {
-		given(positionRepository.findAllAndSort(any(Sort.class))).willReturn(null);
+		given(positionRepository.findAll(any(Sort.class))).willReturn(null);
 
 		mockMvc.perform(get("/positions/"))
 				.andExpect(status().isOk())
