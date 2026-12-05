@@ -1,1 +1,1 @@
-scp ~/prog/java/hradmin/target/hradmin-0.1.0.jar vasi@v:/home/vasi/temp
+scp ~/prog/java/hradmin/target/hradmin-0.1.1.jar vasi@v:/home/vasi/temp
