@@ -115,7 +115,6 @@ public class PositionController {
             position.setId(id);
             return NamesView.EDIT_POSITION;
         }
-        position.setId(id);
         return "redirect:/" + NamesView.POSITIONS + "/";
     }
 
