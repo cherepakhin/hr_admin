@@ -53,7 +53,6 @@ public class PositionController {
         }
 
         List<Position> positions = positionService.getAllPositions(sort);
-        positions.forEach(p -> log.info(p.toString()));
 
         model.addAttribute("positions", positions);
         model.addAttribute("sortField", sortField);
