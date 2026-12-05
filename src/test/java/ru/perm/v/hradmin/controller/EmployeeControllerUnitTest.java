@@ -201,7 +201,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "lastName", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "lastName", "asc");
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("firstName", "");
@@ -217,7 +217,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "lastName", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "table", "lastName", "asc");
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
 
         verify(employeeService, times(1))
@@ -230,7 +230,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "position", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "position", "asc");
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("sortField", "position.name");

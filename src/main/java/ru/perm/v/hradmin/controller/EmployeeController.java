@@ -144,6 +144,7 @@ public class EmployeeController {
             @RequestParam(required = false, defaultValue = "") String lastName,
             @RequestParam(required = false, defaultValue = "") String email,
             @RequestParam(required = false, defaultValue = "-1") Long positionId,
+            @RequestParam(required = false, defaultValue = "table") String displayMode,
             @RequestParam(required = false, defaultValue = "lastName") String sortField,
             @RequestParam(required = false, defaultValue = "asc") String direction
     ) {
@@ -181,6 +182,7 @@ public class EmployeeController {
         model.addAttribute("firstName", firstName);
         model.addAttribute("lastName", lastName);
         model.addAttribute("email", email);
+        model.addAttribute("displayMode", displayMode);
 
         model.addAttribute("sortField", sortField);
         model.addAttribute("direction", direction);

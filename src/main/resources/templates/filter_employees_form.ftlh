@@ -77,6 +77,15 @@
                             </#list>
                         </select>
                     </div>
+
+                    <!-- Display Mode -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Отображение результатов</label>
+                        <select name="displayMode" class="w-full border border-gray-300 shadow-sm py-2 px-3">
+                            <option value="table">Таблица</option>
+                            <option value="cards">Карточки</option>
+                        </select>
+                    </div>
                     <!-- Buttons -->
                     <div class="flex gap-3 pt-2">
                         <button type="submit"
