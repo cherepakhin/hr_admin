@@ -292,4 +292,24 @@ public class EmployeeControllerTest {
 
         verify(employeeService, times(1)).createEmployee(any(Employee.class));
     }
+
+    @Test
+    public void shouldNotUpdateEmployeeWithShortFirstName() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        given(this.positionService.getAll()).willReturn(List.of(position));
+
+        // When & Then — validation fails, returns edit form with error
+        mockMvc.perform(post("/employees/update/1")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "Jo")  // < 3 символов
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("position.id", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
+                .andExpect(model().attributeExists("error"));
+
+        verify(employeeService, never()).updateEmployee(any(Long.class), any(Employee.class));
+    }
 }

@@ -74,6 +74,9 @@
                         </#if>
                     </div>
                 </form>
+                <#if error??>
+                    <p class="text-red-600 text-sm mt-4 text-center">${error}</p>
+                </#if>
             </div>
         </div>
 <!--  Для отладки истории <div>contextPath:${springMacroRequestContext.contextPath} PrevPage:${prevPage}</div> -->

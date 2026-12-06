@@ -109,6 +109,15 @@ public class EmployeeController {
                                  Model model) {
         log.info("updateEmployee");
         log.info("Update employee = {}", employee);
+        // Validate @Size and @Email annotations
+        Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
+        if (!violations.isEmpty()) {
+            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+            model.addAttribute("employee", employee);
+            model.addAttribute("positions", positionService.getAll());
+            model.addAttribute("error", errors);
+            return NamesView.EDIT_EMPLOYEE;
+        }
         employeeService.updateEmployee(id, employee);
         log.info("/employees/update/");
         return "redirect:/employees/";
