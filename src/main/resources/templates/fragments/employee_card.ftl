@@ -22,7 +22,7 @@
            </svg>
            Изменить
         </a>
-        <button onclick="openDeleteModal('${springMacroRequestContext.contextPath}/employees/delete/${employee.id}', '${employee.lastName}')"
+        <button onclick="openDeleteModal('${springMacroRequestContext.contextPath}/employees/delete/${employee.id}', '${employee.lastName?js_string}')"
             title="Удалить сотрудника"
             class="text-sky-900 hover:text-sky-700 hover:bg-gray-100 font-medium text-sm transition flex items-center gap-1 padding-left_top_right-1em">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-red-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
