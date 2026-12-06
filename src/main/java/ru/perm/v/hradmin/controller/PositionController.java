@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.validation.BindingResult;
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -80,7 +79,7 @@ public class PositionController {
 
     @PostMapping("/")
     public String createPosition(@ModelAttribute("position") Position position,
-                                 BindingResult bindingResult,  Model model) {
+                                 Model model) {
         log.info("Create position: {}", position);
         // Validate @Size annotations
         Set<ConstraintViolation<Position>> violations = validator.validate(position);
@@ -88,11 +87,6 @@ public class PositionController {
             String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
             model.addAttribute("name", position.getName());
             model.addAttribute("error_for_name", errors);
-            return NamesView.CREATE_POSITION;
-        }
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", bindingResult.getAllErrors().get(0).getDefaultMessage());
             return NamesView.CREATE_POSITION;
         }
         if (positionService.existsByName(position.getName())) {
@@ -115,7 +109,6 @@ public class PositionController {
     @PostMapping("/update/{id}")
     public String updatePosition(@PathVariable Long id,
                                  @ModelAttribute Position position,
-                                 BindingResult bindingResult,
                                  Model model) {
         log.info("Update position: {}", position);
         // Validate @Size annotations
@@ -124,12 +117,6 @@ public class PositionController {
             String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
             model.addAttribute("name", position.getName());
             model.addAttribute("error_for_name", errors);
-            position.setId(id);
-            return NamesView.EDIT_POSITION;
-        }
-        if (bindingResult.hasErrors()) {
-            model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", bindingResult.getAllErrors().get(0).getDefaultMessage());
             position.setId(id);
             return NamesView.EDIT_POSITION;
         }
