@@ -113,14 +113,14 @@ public class EmployeeController {
         log.info("Update employee = {}", employee);
         // Validate @Size and @Email annotations
         Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
-        log.info("updateEmployee: {} constraint violations found", violations.size());
         if (!violations.isEmpty()) {
-            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
-            log.info("updateEmployee validation errors: {}", errors);
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAll());
-            model.addAttribute("error", errors);
             model.addAttribute("prevPage", "/");
+            for (ConstraintViolation<Employee> v : violations) {
+                String field = v.getPropertyPath().toString();
+                model.addAttribute("error_for_" + field, v.getMessage());
+            }
             return NamesView.EDIT_EMPLOYEE;
         }
         employeeService.updateEmployee(id, employee);

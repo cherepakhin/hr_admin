@@ -40,14 +40,23 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Имя</label>
                         <input name="firstName" value="${employee.firstName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <#if error_for_firstName??>
+                            <p class="text-red-600 text-xs mt-1">${error_for_firstName}</p>
+                        </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
                         <input name="lastName" value="${employee.lastName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <#if error_for_lastName??>
+                            <p class="text-red-600 text-xs mt-1">${error_for_lastName}</p>
+                        </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                         <input name="email" value="${employee.email}" type="email" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <#if error_for_email??>
+                            <p class="text-red-600 text-xs mt-1">${error_for_email}</p>
+                        </#if>
                     </div>
                     <!-- Position -->
                     <div class="mb-4">
@@ -74,9 +83,6 @@
                         </#if>
                     </div>
                 </form>
-                <#if error??>
-                    <p class="text-red-600 text-sm mt-4 text-center">${error}</p>
-                </#if>
             </div>
         </div>
 <!--  Для отладки истории <div>contextPath:${springMacroRequestContext.contextPath} PrevPage:${prevPage}</div> -->

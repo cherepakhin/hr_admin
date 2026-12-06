@@ -308,7 +308,7 @@ public class EmployeeControllerTest {
                         .param("position.id", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
-                .andExpect(model().attributeExists("error"));
+                .andExpect(model().attributeExists("error_for_firstName"));
 
         verify(employeeService, never()).updateEmployee(any(Long.class), any(Employee.class));
     }
