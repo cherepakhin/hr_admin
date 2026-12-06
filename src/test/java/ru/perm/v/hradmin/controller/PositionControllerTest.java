@@ -139,24 +139,24 @@ public class PositionControllerTest {
 		Long ID_POSITION = 1L;
 		String SHORT_NAME_POSITION = "E";
 
-		given(positionService.getPositionById(ID_POSITION)).willReturn(new Position(ID_POSITION, SHORT_NAME_POSITION));
-		// Without @Valid, short name is saved directly
-		given(positionService.updatePosition(eq(ID_POSITION), any(Position.class)))
-				.willThrow(new IllegalArgumentException("Position with name " + SHORT_NAME_POSITION + " already exists"));
-
+		// validator triggers @Size validation, returns form with error
 		mockMvc.perform(post("/positions/update/" + ID_POSITION)
 						.param("name", SHORT_NAME_POSITION))
 						.andExpect(status().isOk())
-						.andExpect(view().name("edit_position"));
+						.andExpect(view().name("edit_position"))
+						.andExpect(model().attribute("name", SHORT_NAME_POSITION))
+						.andExpect(model().attributeExists("error_for_name"));
 	}
 
 	@Test
 	public void createForShortName() throws Exception {
-		// Without @Valid, @Size validation doesn't auto-trigger, controller saves and redirects
+		// validator triggers @Size validation, returns form with error
 		mockMvc.perform(post("/positions/")
 					.param("name", "E"))
-					.andExpect(status().is3xxRedirection())
-					.andExpect(redirectedUrl("/positions/"));
+					.andExpect(status().isOk())
+					.andExpect(view().name("create_position"))
+					.andExpect(model().attribute("name", "E"))
+					.andExpect(model().attributeExists("error_for_name"));
 	}
 
 	@Test

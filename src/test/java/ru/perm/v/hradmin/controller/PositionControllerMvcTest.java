@@ -144,13 +144,14 @@ public class PositionControllerMvcTest {
 	public void shouldNotCreatePositionWithShortName() throws Exception {
 		// Given
 		String SHORT_NAME = "AB";
-		when(positionService.existsByName(SHORT_NAME)).thenReturn(false);
 
-		// When & Then
+		// When & Then — validator triggers @Size validation, returns form with error
 		mockMvc.perform(post("/positions/")
 						.param("name", SHORT_NAME))
-				.andExpect(status().is3xxRedirection())
-				.andExpect(redirectedUrl("/positions/"));
+				.andExpect(status().isOk())
+				.andExpect(view().name("create_position"))
+				.andExpect(model().attribute("name", SHORT_NAME))
+				.andExpect(model().attributeExists("error_for_name"));
 	}
 
 	@Test
@@ -219,16 +220,14 @@ public class PositionControllerMvcTest {
 		// Given
 		Long ID = 1L;
 		String SHORT_NAME = "A";
-		when(positionService.getPositionById(ID)).thenReturn(new Position(ID, "Developer"));
-		when(positionService.updatePosition(eq(ID), any(Position.class)))
-				.thenThrow(new IllegalArgumentException("Position with name " + SHORT_NAME + " already exists"));
 
-		// When & Then
+		// When & Then — validator triggers @Size validation, returns form with error
 		mockMvc.perform(post("/positions/update/" + ID)
 						.param("name", SHORT_NAME))
 				.andExpect(status().isOk())
 				.andExpect(view().name("edit_position"))
-				.andExpect(model().attribute("name", SHORT_NAME));
+				.andExpect(model().attribute("name", SHORT_NAME))
+				.andExpect(model().attributeExists("error_for_name"));
 	}
 
 	@Test

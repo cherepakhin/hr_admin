@@ -53,8 +53,9 @@ public class EmployeeControllerTest {
                         .param("lastName", "LastName")
                         .param("email", "user@example.com")
                         .param("position.id", "1"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"));
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error"));
     }
 
     @Test
@@ -265,11 +266,11 @@ public class EmployeeControllerTest {
                         .param("lastName", "Doe")
                         .param("email", "jo@example.com")
                         .param("position.id", "1"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/"));
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error"));
 
-        // Without @Valid annotation, validation doesn't block the save
-        verify(employeeService, times(1)).createEmployee(any(Employee.class));
+        verify(employeeService, never()).createEmployee(any(Employee.class));
     }
 
     @Test

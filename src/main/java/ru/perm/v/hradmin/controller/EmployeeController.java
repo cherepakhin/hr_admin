@@ -1,6 +1,9 @@
 package ru.perm.v.hradmin.controller;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -20,6 +23,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Controller
@@ -31,10 +35,16 @@ public class EmployeeController {
 
     private final EmployeeService employeeService;
     private final PositionService positionService;
+    private final Validator validator;
 
     public EmployeeController(EmployeeService employeeService, PositionService positionService) {
         this.employeeService = employeeService;
         this.positionService = positionService;
+        this.validator = buildDefaultValidatorFactory().getValidator();
+    }
+
+    private static ValidatorFactory buildDefaultValidatorFactory() {
+        return jakarta.validation.Validation.buildDefaultValidatorFactory();
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/")
@@ -63,6 +73,15 @@ public class EmployeeController {
     @PostMapping("/")
     public String createEmployee(@ModelAttribute Employee employee, Model model) {
         log.info("createEmployee {}:", employee);
+        // Validate @Size and @Email annotations
+        Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
+        if (!violations.isEmpty()) {
+            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+            model.addAttribute("employee", employee);
+            model.addAttribute("positions", positionService.getAll());
+            model.addAttribute("error", errors);
+            return NamesView.CREATE_EMPLOYEE;
+        }
         employeeService.createEmployee(employee);
         return "redirect:/";
     }
