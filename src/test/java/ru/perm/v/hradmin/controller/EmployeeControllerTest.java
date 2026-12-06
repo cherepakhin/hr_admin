@@ -55,7 +55,7 @@ public class EmployeeControllerTest {
                         .param("position.id", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
-                .andExpect(model().attributeExists("error"));
+                .andExpect(model().attributeExists("error_for_firstName"));
     }
 
     @Test
@@ -268,7 +268,7 @@ public class EmployeeControllerTest {
                         .param("position.id", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
-                .andExpect(model().attributeExists("error"));
+                .andExpect(model().attributeExists("error_for_firstName"));
 
         verify(employeeService, never()).createEmployee(any(Employee.class));
     }
