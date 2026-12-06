@@ -144,7 +144,7 @@
                     <thead class="uppercase border-t border-gray-100 bg-gray-50">
                         <!-- Name -->
                         <th class="px-6 py-4 cursor-pointer group font-medium font-black"
-                            onclick="window.location.href='?page=$sortField=name&direction=${(sortField == 'name' && direction = 'asc')?string('desc','asc')}'"
+                            onclick="window.location.href='?sortField=name&direction=${(sortField == 'name' && direction == 'asc')?string('desc','asc')}'"
                         >Должность<span>
                                     <#if direction == "asc">↓</#if>
                                     <#if direction == "desc">↑</#if>
