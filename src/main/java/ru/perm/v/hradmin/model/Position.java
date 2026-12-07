@@ -1,6 +1,5 @@
 package ru.perm.v.hradmin.model;
 
-import jakarta.validation.constraints.Size;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Table;
 import jakarta.persistence.GenerationType;
@@ -17,7 +16,6 @@ public class Position {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Size(min = 3, max = 15, message = "Название должности должно быть от 3 to 15 символов.")
     @Column(nullable = false, unique = true, length = 15)
     private String name = "";
 

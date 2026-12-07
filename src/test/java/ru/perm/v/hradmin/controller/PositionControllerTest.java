@@ -139,24 +139,24 @@ public class PositionControllerTest {
 		Long ID_POSITION = 1L;
 		String SHORT_NAME_POSITION = "E";
 
-		// validator triggers @Size validation, returns form with error
+		// No @Size validation — short names are allowed
 		mockMvc.perform(post("/positions/update/" + ID_POSITION)
 						.param("name", SHORT_NAME_POSITION))
-						.andExpect(status().isOk())
-						.andExpect(view().name("edit_position"))
-						.andExpect(model().attribute("name", SHORT_NAME_POSITION))
-						.andExpect(model().attributeExists("error_for_name"));
+						.andExpect(status().is3xxRedirection())
+						.andExpect(redirectedUrl("/positions/"));
+
+		verify(positionService).updatePosition(eq(ID_POSITION), any(Position.class));
 	}
 
 	@Test
 	public void createForShortName() throws Exception {
-		// validator triggers @Size validation, returns form with error
+		// No @Size validation — short names are allowed
 		mockMvc.perform(post("/positions/")
 					.param("name", "E"))
-					.andExpect(status().isOk())
-					.andExpect(view().name("create_position"))
-					.andExpect(model().attribute("name", "E"))
-					.andExpect(model().attributeExists("error_for_name"));
+					.andExpect(status().is3xxRedirection())
+					.andExpect(redirectedUrl("/positions/"));
+
+		verify(positionService).createPosition(any(Position.class));
 	}
 
 	@Test
