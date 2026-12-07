@@ -46,6 +46,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Имя</label>
                         <input type="text"
                                name="firstName"
+                               value="${firstName!}"
                                placeholder="Например: Анна"
                                class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500">
                     </div>
@@ -55,6 +56,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
                         <input type="text"
                                name="lastName"
+                               value="${lastName!}"
                                placeholder="Например: Иванова"
                                class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500">
                     </div>
@@ -64,6 +66,7 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
                         <input type="text"
                                name="email"
+                               value="${email!}"
                                placeholder="Например: anna@example.com"
                                class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500">
                     </div>
@@ -73,7 +76,7 @@
                         <select name="positionId" class="w-full border border-gray-300 shadow-sm py-2 px-3">
                             <option value="">Все</option>
                             <#list positions as pos>
-                                <option value="${pos.id}">${pos.name}</option>
+                                <option value="${pos.id}" <#if positionId == pos.id>selected="selected"</#if>>${pos.name}</option>
                             </#list>
                         </select>
                     </div>
@@ -82,8 +85,8 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Отображение результатов</label>
                         <select name="displayMode" class="w-full border border-gray-300 shadow-sm py-2 px-3">
-                            <option value="table">Таблица</option>
-                            <option value="cards">Карточки</option>
+                            <option value="table" <#if displayMode == "table">selected="selected"</#if>>Таблица</option>
+                            <option value="cards" <#if displayMode == "cards">selected="selected"</#if>>Карточки</option>
                         </select>
                     </div>
                     <!-- Buttons -->
