@@ -47,7 +47,6 @@ public class PositionServiceImpl implements PositionService {
     @Override
     public Position createPosition(Position position) {
         log.info("createPosition position={}", position);
-        position.setId(getNextId());
         return positionRepository.save(position);
     }
 
