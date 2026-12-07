@@ -34,20 +34,16 @@
     }
 
     function deleteEmployee() {
-        console.log("Deleting...");
+        const url = document.getElementById('confirmDeleteBtn').href;
         const modal = document.getElementById('deleteModal');
         modal.classList.remove('show');
         setTimeout(() => {
             modal.style.display = 'none';
         }, 300);
 
-        console.log(document.getElementById('confirmDeleteBtn').href);
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', document.getElementById('confirmDeleteBtn').href, false); // синхронный запрос
-        xhr.send();
-
-        document.body.style.overflow = '';
-        location.reload();
+        fetch(url)
+            .then(() => location.reload())
+            .catch(() => location.reload());
     }
 
     window.onclick = function(event) {
