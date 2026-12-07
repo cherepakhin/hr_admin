@@ -76,7 +76,7 @@
                         <select name="positionId" class="w-full border border-gray-300 shadow-sm py-2 px-3">
                             <option value="">Все</option>
                             <#list positions as pos>
-                                <option value="${pos.id}" <#if positionId!-1 == pos.id>selected="selected"</#if>>${pos.name}</option>
+                                <option value="${pos.id}" <#if (positionId!(-1)) == pos.id>selected="selected"</#if>>${pos.name}</option>
                             </#list>
                         </select>
                     </div>
@@ -85,8 +85,8 @@
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Отображение результатов</label>
                         <select name="displayMode" class="w-full border border-gray-300 shadow-sm py-2 px-3">
-                            <option value="table" <#if displayMode == "table">selected="selected"</#if>>Таблица</option>
-                            <option value="cards" <#if displayMode == "cards">selected="selected"</#if>>Карточки</option>
+                            <option value="table" <#if (displayMode!) == "table">selected="selected"</#if>>Таблица</option>
+                            <option value="cards" <#if (displayMode!) == "cards">selected="selected"</#if>>Карточки</option>
                         </select>
                     </div>
                     <!-- Buttons -->
