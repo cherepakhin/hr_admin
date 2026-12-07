@@ -22,8 +22,8 @@
 
     <link href="${springMacroRequestContext.contextPath}/css/hradmin.css" rel="stylesheet">
     <style>
-        /* Стили для модального окна Не могу удалить */
-        #deleteEmployeeModal {
+        /* Стили для модального окна Удаления */
+        #deleteModal {
             display: none;
             position: fixed;
             top: 0;
@@ -36,8 +36,8 @@
             justify-content: center;
         }
 
-        /* Стили для модального окна Удаления */
-        #canNotDeleteEmployeeModal {
+        /* Стили для модального окна Не могу удалить */
+        #canNotDeleteModal {
             display: none;
             position: fixed;
             top: 0;
@@ -60,7 +60,7 @@
             opacity: 0;
             transition: all 0.2s ease-out;
         }
-        #deleteEmployeeModal.show .modal-container {
+        #deleteModal.show .modal-container {
             transform: scale(1);
             opacity: 1;
         }
