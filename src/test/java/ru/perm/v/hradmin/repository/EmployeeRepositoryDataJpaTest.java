@@ -151,7 +151,7 @@ public class EmployeeRepositoryDataJpaTest {
 		employeeRepository.save(emp2);
 
 		// When
-		List<Employee> result = employeeRepository.findAllByPosition(developer.getId());
+		List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
 		// Then
 		assertThat(result).hasSize(2);
@@ -177,7 +177,7 @@ public class EmployeeRepositoryDataJpaTest {
 		employeeRepository.save(emp);
 
 		// When
-		List<Employee> result = employeeRepository.findAllByPosition(developer.getId());
+		List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
 		// Then
 		assertThat(result).isEmpty();
@@ -191,7 +191,7 @@ public class EmployeeRepositoryDataJpaTest {
 		tester = positionRepository.save(tester);
 
 		// When
-		List<Employee> result = employeeRepository.findAllByPosition(tester.getId());
+		List<Employee> result = employeeRepository.findAllByPositionId(tester.getId());
 
 		// Then
 		assertThat(result).isEmpty();

@@ -76,7 +76,7 @@
                         <button type="submit" class="btn-dark-blue w-full py-3 px-4 font-medium  hover:bg-sky-50 hover:text-sky-900 border-transparent hover:border-sky-900">Обновить</button>
                         <#if prevPage == '/show_employees'>
                             <a href="${springMacroRequestContext.contextPath}/employees/show_employees"
-                                class="btn-dark-blue w-full py-3 px-4 font-medium text-center' hover:bg-sky-50 hover:text-sky-900 border-transparent hover:border-sky-900 text-center">Назад</a>
+                                class="btn-dark-blue w-full py-3 px-4 font-medium text-center hover:bg-sky-50 hover:text-sky-900 border-transparent hover:border-sky-900 text-center">Назад</a>
                         <#else>
                             <a href="${springMacroRequestContext.contextPath}${prevPage}"
                                 class="btn-dark-blue w-full py-3 px-4 font-medium hover:bg-sky-50 hover:text-sky-900 border-transparent hover:border-sky-900 text-center">Назад</a>

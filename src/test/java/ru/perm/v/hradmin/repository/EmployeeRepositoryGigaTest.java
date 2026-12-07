@@ -39,7 +39,7 @@ public class EmployeeRepositoryGigaTest {
         employeeRepository.save(emp2);
 
         // When
-        List<Employee> result = employeeRepository.findAllByPosition(developer.getId());
+        List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
         // Then
         assertThat(result).hasSize(2);
@@ -63,7 +63,7 @@ public class EmployeeRepositoryGigaTest {
         employeeRepository.save(emp);
 
         // When
-        List<Employee> result = employeeRepository.findAllByPosition(developer.getId());
+        List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
         // Then
         assertThat(result).isEmpty();

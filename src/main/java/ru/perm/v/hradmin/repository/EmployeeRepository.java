@@ -31,8 +31,5 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     Optional<Employee> findByEmail(String mail);
 
-    @Query("SELECT e FROM Employee e " +
-            "WHERE position.id =:positionId")
-    List<Employee> findAllByPosition(Long positionId);
-
+    List<Employee> findAllByPositionId(Long positionId);
 }

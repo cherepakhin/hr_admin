@@ -67,7 +67,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public List<Employee> getEmployeesByPosition(Long positionId) {
         log.info("getEmployeesByPosition positionId={}", positionId);
-        return employeeRepository.findAllByPosition(positionId);
+        return employeeRepository.findAllByPositionId(positionId);
     }
 
     @Override
