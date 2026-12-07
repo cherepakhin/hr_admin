@@ -199,8 +199,6 @@ public class EmployeeController {
         if (sortField.equals("position")) {
             sortField = "position.name";
         }
-        log.info("sortField: {}", sortField);
-        log.info("direction: {}", direction);
         Sort sort = Sort.by(direction.equals("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
         Pageable pageable = PageRequest.of(page, size, sort);
         log.info(pageable.toString());

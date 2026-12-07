@@ -81,12 +81,7 @@ public class PositionController {
     public String createPosition(@ModelAttribute("position") Position position,
                                  Model model) {
         log.info("Create position: {}", position);
-        // Validate @Size annotations
-        Set<ConstraintViolation<Position>> violations = validator.validate(position);
-        if (!violations.isEmpty()) {
-            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
-            model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", errors);
+        if (!addValidationErrors(position, model)) {
             return NamesView.CREATE_POSITION;
         }
         if (positionService.existsByName(position.getName())) {
@@ -111,12 +106,7 @@ public class PositionController {
                                  @ModelAttribute Position position,
                                  Model model) {
         log.info("Update position: {}", position);
-        // Validate @Size annotations
-        Set<ConstraintViolation<Position>> violations = validator.validate(position);
-        if (!violations.isEmpty()) {
-            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
-            model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", errors);
+        if (!addValidationErrors(position, model)) {
             position.setId(id);
             return NamesView.EDIT_POSITION;
         }
@@ -129,6 +119,17 @@ public class PositionController {
             return NamesView.EDIT_POSITION;
         }
         return "redirect:/" + NamesView.POSITIONS + "/";
+    }
+
+    private boolean addValidationErrors(Position position, Model model) {
+        Set<ConstraintViolation<Position>> violations = validator.validate(position);
+        if (!violations.isEmpty()) {
+            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
+            model.addAttribute("name", position.getName());
+            model.addAttribute("error_for_name", errors);
+            return false;
+        }
+        return true;
     }
 
     @RequestMapping(value = "/delete/{id}", method = org.springframework.web.bind.annotation.RequestMethod.GET)
