@@ -1316,5 +1316,9 @@ java -jar target/hradmin-0.1.0.jar   # запуск
 Фильтр ?js_string в FreeMarker корректно экранирует специальные символы (кавычки, апострофы, переносы строк) при вставке в 
 JavaScript-строки.  Если lastName содержит кавычку (например O'Brien), JavaScript ломается. Значение нужно экранировать через ?js_string: '${empl.lastName?js_string}'
 
+### Проверка как выглядит сайт из интернета
+
+[http://adaptivator.ru/?site=https%3A%2F%2Fv.perm.ru%2Fhradmin](http://adaptivator.ru/?site=https%3A%2F%2Fv.perm.ru%2Fhradmin)
+
 
 
