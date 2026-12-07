@@ -18,8 +18,8 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @WebMvcTest(IndexController.class)
 public class IndexControllerTest {
@@ -41,7 +41,7 @@ public class IndexControllerTest {
 		given(this.employeeRepository.findAll(any(pageable.getClass()))).willReturn(employeePage);
 
 		this.mockMvc.perform(get("/"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("/employees/"));
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/employees/"));
 	}
 }
