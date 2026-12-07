@@ -142,7 +142,7 @@ public class EmployeeController {
         }
 
         Sort.Direction directionSort;
-        if (direction.equals(Direction.DESC)) {
+        if (direction.equals("desc")) {
             directionSort = Sort.Direction.DESC;
         } else {
             directionSort = Sort.Direction.ASC;
