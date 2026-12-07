@@ -1,6 +1,5 @@
 package ru.perm.v.hradmin.repository;
 
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -24,9 +23,6 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     @Modifying(clearAutomatically = true)
     @Query("delete from Position where id = :id")
     void sqlDeleteById(@Param("id") Long id);
-
-    @Query("select p from Position p")
-    List<Position> findAll(Sort sort);
 
     List<Position> findPositionByName(String name);
 
