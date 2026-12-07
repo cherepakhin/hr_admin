@@ -138,7 +138,7 @@
                 </div>
             </div>
 
-            <div class="p-6 overflow-x-auto">
+            <div class="p-1 overflow-x-auto">
                 <table class="w-full text-sm text-left text-gray-700 table-auto">
                     <!-- Caption -->
                     <thead class="uppercase border-t border-gray-100 bg-gray-50">
