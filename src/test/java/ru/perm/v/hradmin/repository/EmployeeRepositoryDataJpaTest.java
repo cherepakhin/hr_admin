@@ -185,9 +185,7 @@ public class EmployeeRepositoryDataJpaTest {
 
 	@Test
 	public void shouldReturnEmptyListWhenPositionHasNoEmployees() {
-		Position tester = new Position();
-		tester.setId(employeeRepository.getNextId());
-		tester.setName("Tester");
+		Position tester = new Position("Tester");
 		tester = positionRepository.save(tester);
 
 		// When

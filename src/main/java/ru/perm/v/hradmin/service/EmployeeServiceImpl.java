@@ -85,9 +85,4 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Optional<Employee> findByEmail(String email) {
         return employeeRepository.findByEmail(email);
     }
-
-    @Override
-    public Long getNextId() {
-        return employeeRepository.getNextId();
-    }
 }

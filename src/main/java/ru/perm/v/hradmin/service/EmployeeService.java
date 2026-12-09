@@ -18,5 +18,4 @@ public interface EmployeeService {
     Page<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Pageable pageable);
     Optional<Employee> findByFirstNameAndLastName(String firstName, String lastName);
     Optional<Employee> findByEmail(String email);
-    Long getNextId();
 }

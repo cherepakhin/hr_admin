@@ -70,38 +70,6 @@ public class EmployeeRepositoryGigaTest {
     }
 
     @Test
-    public void shouldReturnNextIdAsOneWhenTableIsEmpty() {
-        // When
-        Long nextId = employeeRepository.getNextId();
-
-        // Then
-        assertThat(nextId).isEqualTo(1L);
-    }
-
-    @Test
-    public void shouldReturnNextIdBasedOnMaxId() {
-        // Given
-        Position pos = new Position();
-		pos.setId(1L);
-		pos.setName("Developer");
-		positionRepository.save(pos);
-        Employee e1 = new Employee("FirstName1", "LastName1", "a@b.com", pos);
-		employeeRepository.save(e1);
-
-		Employee e2 = new Employee("FirstName2", "LastName2", "c@d.com", pos);
-		employeeRepository.save(e2);
-
-		Employee e3 = new Employee("FirstName3", "LastName3", "e@f.com", pos);
-		employeeRepository.save(e3);
-
-        // When
-        Long nextId = employeeRepository.getNextId();
-
-        // Then
-        assertThat(nextId).isEqualTo(4L); // ID autoincrement from 1, max(id) + 1
-    }
-
-    @Test
     public void shouldFindByFirstNameAndLastName() {
 		Position developer = positionRepository.save(new Position(1L, "Dev"));
         // Given
