@@ -216,7 +216,8 @@ public class EmployeeController {
         return violations.stream().collect(
                 Collectors.toMap(
                         v -> v.getPropertyPath().toString(),
-                        ConstraintViolation::getMessage
+                        ConstraintViolation::getMessage,
+                        (existing, replacement) -> existing
                 )
         );
     }
