@@ -1,7 +1,6 @@
 package ru.perm.v.hradmin.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -19,10 +18,6 @@ public interface PositionRepository extends JpaRepository<Position, Long> {
     //  COALESCE -  Замена NULL на значение по умолчанию.
     @Query("select COALESCE(max(id)+1, 1) from Position")
     Long getNextId();
-
-    @Modifying(clearAutomatically = true)
-    @Query("delete from Position where id = :id")
-    void sqlDeleteById(@Param("id") Long id);
 
     List<Position> findPositionByName(String name);
 
