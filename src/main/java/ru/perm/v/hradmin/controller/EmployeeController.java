@@ -1,6 +1,5 @@
 package ru.perm.v.hradmin.controller;
 
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.Validator;
 import jakarta.validation.ValidatorFactory;
 import jakarta.validation.ConstraintViolation;
@@ -63,7 +62,7 @@ public class EmployeeController {
     }
 
     @GetMapping("/new")
-    public String showCreateForm(@NotNull Model model) {
+    public String showCreateForm(Model model) {
         log.info("showCreateForm");
         model.addAttribute("employee", new Employee());
         model.addAttribute("positions", positionService.getAll());
