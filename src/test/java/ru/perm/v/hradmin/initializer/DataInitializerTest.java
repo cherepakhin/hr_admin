@@ -25,17 +25,18 @@ public class DataInitializerTest {
     public void initializePositions() {
         long positionCount = this.positionRepository.count();
 
-		assertThat(positionCount).isEqualTo(4);
+		assertThat(positionCount).isEqualTo(5);
 
 		assertThat(this.positionRepository.findById(1L)).isPresent();
 		assertThat(this.positionRepository.findById(2L)).isPresent();
 		assertThat(this.positionRepository.findById(3L)).isPresent();
 		assertThat(this.positionRepository.findById(4L)).isPresent();
+		assertThat(this.positionRepository.findById(5L)).isPresent();
 
-		assertThat(this.positionRepository.findById(1L).get().getName()).isEqualTo("Директор");
-		assertThat(this.positionRepository.findById(2L).get().getName()).isEqualTo("Бухгалтер");
-		assertThat(this.positionRepository.findById(3L).get().getName()).isEqualTo("Рабочий");
-        assertThat(this.positionRepository.findById(3L).get().getName()).isEqualTo("Рабочий");
+		assertThat(this.positionRepository.findById(2L).get().getName()).isEqualTo("Директор");
+		assertThat(this.positionRepository.findById(3L).get().getName()).isEqualTo("Бухгалтер");
+		assertThat(this.positionRepository.findById(4L).get().getName()).isEqualTo("Рабочий");
+        assertThat(this.positionRepository.findById(5L).get().getName()).isEqualTo("Для тестов");
     }
 
     @Test
@@ -76,7 +77,7 @@ public class DataInitializerTest {
 
         long countAfterInit = this.positionRepository.count();
 
-        assertThat(countAfterInit).isEqualTo(5);
+        assertThat(countAfterInit).isEqualTo(6);
     }
 
     @Test

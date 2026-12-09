@@ -84,13 +84,13 @@ public class PositionController {
         if (!addValidationErrors(position, model)) {
             return NamesView.CREATE_POSITION;
         }
-        if (positionService.existsByName(position.getName())) {
-            log.error("Должность с названием '{}' уже существует.", position.getName());
+        try {
+            positionService.createPosition(position);
+        } catch (IllegalArgumentException e) {
             model.addAttribute("name", position.getName());
             model.addAttribute("error_for_name", "Должность с таким названием уже существует.");
             return NamesView.CREATE_POSITION;
         }
-        positionService.createPosition(position);
         return "redirect:/positions/";
     }
 

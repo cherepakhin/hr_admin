@@ -33,15 +33,15 @@ public class DataInitializer implements CommandLineRunner {
         Position forTest;
         if (this.positionRepository.count() == 0) {
             log.info("Initialize positions");
-            nullPosition = this.positionRepository.save(new Position(-1L, "------"));
+            nullPosition = this.positionRepository.save(new Position("------"));
             log.info("Saved nullPosition: {}", nullPosition );
-            director = this.positionRepository.save(new Position(1L, "Директор"));
+            director = this.positionRepository.save(new Position("Директор"));
             log.info("Saved director: {}", director );
-            accounter = this.positionRepository.save(new Position(2L, "Бухгалтер"));
+            accounter = this.positionRepository.save(new Position("Бухгалтер"));
             log.info("Saved accounter: {}", accounter );
-            worker = this.positionRepository.save(new Position(3L, "Рабочий"));
+            worker = this.positionRepository.save(new Position("Рабочий"));
             log.info("Saved worker: {}", worker );
-            forTest = this.positionRepository.save(new Position(4L, "Для тестов"));
+            forTest = this.positionRepository.save(new Position("Для тестов"));
             log.info("Saved forTest: {}", forTest );
         }
 

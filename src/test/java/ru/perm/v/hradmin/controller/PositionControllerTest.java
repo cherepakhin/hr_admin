@@ -19,6 +19,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -70,7 +71,8 @@ public class PositionControllerTest {
 	@Test
 	public void notCreateDuplicatePosition() throws Exception {
 		String NAME_POSITION = "Developer";
-		given(positionService.existsByName(NAME_POSITION)).willReturn(true);
+		doThrow(new IllegalArgumentException("Position with name " + NAME_POSITION + " already exists"))
+				.when(positionService).createPosition(any(Position.class));
 
 		mockMvc.perform(post("/positions/")
 						.param("name", NAME_POSITION))

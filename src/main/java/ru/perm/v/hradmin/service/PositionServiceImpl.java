@@ -47,6 +47,10 @@ public class PositionServiceImpl implements PositionService {
     @Override
     public Position createPosition(Position position) {
         log.info("createPosition position={}", position);
+        if (positionRepository.existsByName(position.getName())) {
+            log.error("Position with name '{}' already exists", position.getName());
+            throw new IllegalArgumentException("Position with name " + position.getName() + " already exists");
+        }
         return positionRepository.save(position);
     }
 
@@ -70,7 +74,7 @@ public class PositionServiceImpl implements PositionService {
             log.error("Cannot delete position {}: employees assigned", id);
             throw new IllegalStateException("Cannot delete position: employees are assigned to this position");
         }
-        positionRepository.sqlDeleteById(id);
+        positionRepository.deleteById(id);
     }
 
     @Override

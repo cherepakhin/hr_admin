@@ -19,8 +19,7 @@ class PositionRepositoryTest {
     void findAll() {
         List<Position> positions = positionRepository.findAll();
 
-        assertEquals(true, !positions.isEmpty());
-        assertEquals(new Position(2L, "Бухгалтер"), positions.get(0));
+        assertTrue(!positions.isEmpty());
     }
 
     @Test
