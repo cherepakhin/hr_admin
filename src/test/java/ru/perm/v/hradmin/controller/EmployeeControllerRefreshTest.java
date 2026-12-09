@@ -51,7 +51,7 @@ public class EmployeeControllerRefreshTest {
 		verify(model).addAttribute(eq("currentPage"), eq(0));
 		verify(model).addAttribute(eq("totalPages"), eq(1));
 		verify(model).addAttribute(eq("totalElements"), eq(2L));
-		verify(model).addAttribute(eq("direction"), eq(Sort.Direction.ASC));
+		verify(model).addAttribute(eq("direction"), eq("asc"));
 	}
 
 	@Test
@@ -72,7 +72,7 @@ public class EmployeeControllerRefreshTest {
 
 		// Then
 		verify(model).addAttribute(eq("sortField"), eq("lastName"));
-		verify(model).addAttribute(eq("direction"), eq(Sort.Direction.DESC));
+		verify(model).addAttribute(eq("direction"), eq("desc"));
 		verify(model).addAttribute(eq("employees"), eq(List.of(employee1)));
 	}
 
@@ -94,6 +94,6 @@ public class EmployeeControllerRefreshTest {
 
 		// должно быть значение по умолчанию
 		verify(model).addAttribute(eq("sortField"), eq("id"));
-		verify(model).addAttribute(eq("direction"), eq(Sort.Direction.ASC));
+		verify(model).addAttribute(eq("direction"), eq("asc"));
 	}
 }

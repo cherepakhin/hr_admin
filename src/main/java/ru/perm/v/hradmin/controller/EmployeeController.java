@@ -128,21 +128,12 @@ public class EmployeeController {
             sortField = defaultSortField;
         }
 
-        Sort.Direction directionSort;
-        if (direction.equals("desc")) {
-            directionSort = Sort.Direction.DESC;
-        } else {
-            directionSort = Sort.Direction.ASC;
-        }
-
-        log.info("refreshEmployees.sortField: {}", sortField);
-        log.info("refreshEmployees.directionSort: {}", directionSort);
-        Sort sort = Sort.by(directionSort, sortField);
+        Sort sort = SortUtils.by(direction, sortField);
         Pageable pageable = PageRequest.of(page, size, sort);
         Page<Employee> employeePage = employeeService.getAllEmployees(pageable);
         model.addAttribute("employees", employeePage.getContent());
         model.addAttribute("sortField", sortField);
-        model.addAttribute("direction", directionSort);
+        model.addAttribute("direction", "desc".equals(direction) ? "desc" : "asc");
         model.addAttribute("currentPage", employeePage.getNumber());
         model.addAttribute("totalPages", employeePage.getTotalPages());
         model.addAttribute("totalElements", employeePage.getTotalElements());
@@ -186,7 +177,7 @@ public class EmployeeController {
         if (sortField.equals("position")) {
             sortField = "position.name";
         }
-        Sort sort = Sort.by(direction.equals("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, sortField);
+        Sort sort = SortUtils.by(direction, sortField);
         Pageable pageable = PageRequest.of(page, size, sort);
         log.info(pageable.toString());
         Page<Employee> employeePage = employeeService.searchEmployees(

@@ -159,7 +159,7 @@ class EmployeeControllerUnitTest {
 
         verify(model).addAttribute("employees", page.getContent());
         verify(model).addAttribute("sortField", "firstName");
-        verify(model).addAttribute("direction", Sort.Direction.ASC);
+        verify(model).addAttribute("direction", "asc");
         verify(model).addAttribute("currentPage", 0);
         verify(model).addAttribute("totalPages", 1);
         verify(model).addAttribute("totalElements", 1L);
@@ -182,7 +182,7 @@ class EmployeeControllerUnitTest {
 
         controller.refreshEmployees(model, 0, 10, "lastName", "unknown");
 
-        verify(model).addAttribute("direction", Sort.Direction.ASC);
+        verify(model).addAttribute("direction", "asc");
     }
 
     @Test

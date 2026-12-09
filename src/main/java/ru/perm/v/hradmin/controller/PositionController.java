@@ -54,12 +54,7 @@ public class PositionController {
         log.info("get all positions");
         log.info("sortField {}", sortField);
         log.info("direction {}", direction);
-        Sort sort;
-        if(direction.equals("desc")) {
-            sort = Sort.by(sortField).descending();
-        } else {
-            sort = Sort.by(sortField).ascending();
-        }
+        Sort sort = SortUtils.by(direction, sortField);
 
         List<Position> positions = positionService.getAllPositions(sort);
 
