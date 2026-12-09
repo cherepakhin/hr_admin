@@ -21,7 +21,6 @@ import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Validated
 @Controller
@@ -119,9 +118,8 @@ public class PositionController {
     private boolean addValidationErrors(Position position, Model model) {
         Set<ConstraintViolation<Position>> violations = validator.validate(position);
         if (!violations.isEmpty()) {
-            String errors = violations.stream().map(ConstraintViolation::getMessage).collect(Collectors.joining(", "));
             model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", errors);
+            violations.forEach(v -> model.addAttribute("error_for_" + v.getPropertyPath().toString(), v.getMessage()));
             return false;
         }
         return true;
