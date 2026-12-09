@@ -34,7 +34,7 @@
         <!-- Header -->
         <div class="w-full mx-auto bg-white shadow-xl border border-gray-100 text-left">
             <div class="bg-sky-900 px-6 py-3 logo-padding text-white text-left flex flex-wrap items-center justify-between gap-4">
-                <h2 class="font-semibold px-2 " style="font-size: 1.5rem; line-height: 2rem;">Должности</h2>
+                <h2 class="font-semibold px-2 positions-header">Должности</h2>
 
                 <div class="flex  mobile-sort-container justify-between items-center gap-2">
                     <a href="${springMacroRequestContext.contextPath}/positions/new"
@@ -67,7 +67,7 @@
                         <!-- Position Details -->
                         <#list positions as position>
                             <tr class="border-b border-gray-100 hover:bg-gray-50 transition text-base">
-                                <td class="px-6 py-05rem" style="width: 20em;">${position.name} (id=${position.id})</td>
+                                <td class="px-6 py-05rem positions-name-cell">${position.name} (id=${position.id})</td>
                                 <td class="px-6 flex justify-left gap-2 py-05rem">
                                     <a href="${springMacroRequestContext.contextPath}/positions/edit/${position.id}"
                                         class="text-sky-900 hover:text-sky-700 hover:bg-sky-100 font-medium text-sm transition flex items-center gap-1">

@@ -247,3 +247,12 @@ body {
         padding-bottom: 8px;
     }
 }
+
+.positions-header {
+    font-size: 1.5rem;
+    line-height: 2rem;
+}
+
+.positions-name-cell {
+    width: 20em;
+}
