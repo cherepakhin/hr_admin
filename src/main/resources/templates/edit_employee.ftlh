@@ -85,7 +85,6 @@
                 </form>
             </div>
         </div>
-<!--  Для отладки истории <div>contextPath:${springMacroRequestContext.contextPath} PrevPage:${prevPage}</div> -->
 
     <!-- Include Bottom Navigation Fragment (mobile only) -->
     <#include "fragments/bottom-navigation.ftl">
