@@ -14,3 +14,4 @@ doc/https/keystore.p12
 doc/example_template/
 logs/
 hs*
+hradmin.log
