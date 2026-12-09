@@ -27,4 +27,4 @@ logging:
     org.hibernate.SQL: DEBUG
     org.hibernate.orm.jdbc.bind: trace
   file:
-    name: /home/vasi/temp/hradmin/hradmin.log
+    name: hradmin.log
