@@ -87,11 +87,6 @@ public class EmployeeController {
         return "redirect:/";
     }
 
-    @PostMapping("")
-    public String createEmployeeForEmptyURL(@ModelAttribute Employee employee) {
-        return "redirect:" + "/employees/";
-    }
-
     @GetMapping("/edit/{id}")
     public String showEditForm(@org.springframework.web.bind.annotation.PathVariable("id") Long id, Model model) {
         log.info("showEditForm");

@@ -105,20 +105,6 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void createEmployeeAndRedirectForEmptyPreviousURL() {
-        Employee employee = new Employee("John", "Doe", "john.doe@example.com", new Position(1L, "Manager"));
-
-        try {
-            mockMvc.perform(post("/employees")
-                            .flashAttr("employee", employee))
-                    .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/employees/"));
-        } catch (Exception e) {
-            fail(e.getMessage());
-        }
-    }
-
-    @Test
     public void showEditFormForEmployee() {
         // Given
         Position position = new Position(1L, "Developer");
