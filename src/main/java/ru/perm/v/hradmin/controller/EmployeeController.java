@@ -22,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -72,15 +73,11 @@ public class EmployeeController {
     @PostMapping("/")
     public String createEmployee(@ModelAttribute Employee employee, Model model) {
         log.info("createEmployee {}:", employee);
-        // Validate @Size and @Email annotations
-        Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
-        if (!violations.isEmpty()) {
+        Map<String, String> errors = validateEmployee(employee);
+        if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAll());
-            for (ConstraintViolation<Employee> v : violations) {
-                String field = v.getPropertyPath().toString();
-                model.addAttribute("error_for_" + field, v.getMessage());
-            }
+            errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.CREATE_EMPLOYEE;
         }
         employeeService.createEmployee(employee);
@@ -105,16 +102,12 @@ public class EmployeeController {
                                  Model model) {
         log.info("updateEmployee");
         log.info("Update employee = {}", employee);
-        // Validate @Size and @Email annotations
-        Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
-        if (!violations.isEmpty()) {
+        Map<String, String> errors = validateEmployee(employee);
+        if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAll());
             model.addAttribute("prevPage", "/");
-            for (ConstraintViolation<Employee> v : violations) {
-                String field = v.getPropertyPath().toString();
-                model.addAttribute("error_for_" + field, v.getMessage());
-            }
+            errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
         employeeService.updateEmployee(id, employee);
@@ -213,5 +206,18 @@ public class EmployeeController {
         model.addAttribute("direction", direction);
 
         return NamesView.SHOW_EMPLOYEES;
+    }
+
+    private Map<String, String> validateEmployee(Employee employee) {
+        Set<ConstraintViolation<Employee>> violations = validator.validate(employee);
+        if (violations.isEmpty()) {
+            return Map.of();
+        }
+        return violations.stream().collect(
+                Collectors.toMap(
+                        v -> v.getPropertyPath().toString(),
+                        ConstraintViolation::getMessage
+                )
+        );
     }
 }
