@@ -149,11 +149,11 @@ public class EmployeeController {
     @GetMapping("/show_employees")
     public String showAllEmployees(
             Model model,
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size,
-            @RequestParam(required = false, defaultValue = "") String firstName,
-            @RequestParam(required = false, defaultValue = "") String lastName,
-            @RequestParam(required = false, defaultValue = "") String email,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "10") int size,
+            @RequestParam(required = false) String firstName,
+            @RequestParam(required = false) String lastName,
+            @RequestParam(required = false) String email,
             @RequestParam(required = false, defaultValue = "-1") Long positionId,
             @RequestParam(required = false, defaultValue = "table") String displayMode,
             @RequestParam(required = false, defaultValue = "lastName") String sortField,
