@@ -20,7 +20,7 @@
                 <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                 <g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g>
                 <g id="SVGRepo_iconCarrier">
-                    <title>Карточки сотрудиков</title>
+                    <title>Карточки сотрудников</title>
                     <g id="ad30ea0b-4044-46a8-9d02-5476e64acf86" data-name="Layer 3">
                         <ellipse cx="18" cy="11.28" rx="4.76" ry="4.7"></ellipse>
                         <path d="M10.78,11.75c.16,0,.32,0,.48,0,0-.15,0-.28,0-.43a6.7,6.7,0,0,1,3.75-6,4.62,4.62,0,1,0-4.21,6.46Z"></path>
