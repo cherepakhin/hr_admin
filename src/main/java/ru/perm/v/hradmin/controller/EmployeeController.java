@@ -66,7 +66,7 @@ public class EmployeeController {
     public String showCreateForm(Model model) {
         log.info("showCreateForm");
         model.addAttribute("employee", new Employee());
-        model.addAttribute("positions", positionService.getAll());
+        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         return NamesView.CREATE_EMPLOYEE;
     }
 
@@ -76,7 +76,7 @@ public class EmployeeController {
         Map<String, String> errors = validateEmployee(employee);
         if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
-            model.addAttribute("positions", positionService.getAll());
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.CREATE_EMPLOYEE;
         }
@@ -91,7 +91,7 @@ public class EmployeeController {
         log.info("/employees/edit/{id}");
         log.info("Edit employee = {}", employee);
         model.addAttribute("employee", employee);
-        model.addAttribute("positions", positionService.getAll());
+        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         model.addAttribute("prevPage", "/");
         return NamesView.EDIT_EMPLOYEE;
     }
@@ -105,7 +105,7 @@ public class EmployeeController {
         Map<String, String> errors = validateEmployee(employee);
         if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
-            model.addAttribute("positions", positionService.getAll());
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("prevPage", "/");
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
@@ -142,7 +142,7 @@ public class EmployeeController {
     @GetMapping("/filter_employees")
     public String showFilterPage(Model model) {
         log.info("showFilterPage");
-        model.addAttribute("positions", positionService.getAll());
+        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         return NamesView.FILTER_EMPLOYEES;
     }
 
@@ -167,7 +167,7 @@ public class EmployeeController {
         log.info("sortField: {}", sortField);
         log.info("direction: {}", direction);
 
-        List<Long> positions = positionService.getAll().stream()
+        List<Long> positions = positionService.getAllPositions(Sort.by("id")).stream()
                 .map(Position::getId)
                 .collect(Collectors.toList());
         log.debug("positions: {}", positions);

@@ -26,12 +26,6 @@ public class PositionServiceImpl implements PositionService {
     }
 
     @Override
-    public List<Position> getAll() {
-        log.info("getAll");
-        return positionRepository.findAll(Sort.by(Sort.Direction.ASC, "id"));
-    }
-
-    @Override
     public List<Position> getAllPositions(Sort sort) {
         log.info("getAllPositions");
         return positionRepository.findAll(sort);

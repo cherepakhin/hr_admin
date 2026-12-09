@@ -101,7 +101,7 @@ public class EmployeeControllerTest {
             fail(e.getMessage());
         }
 
-        verify(this.positionService, times(1)).getAll();
+        verify(this.positionService, times(1)).getAllPositions(Sort.by("id"));
     }
 
     @Test
@@ -111,7 +111,7 @@ public class EmployeeControllerTest {
         Employee employee = new Employee("John", "Doe", "john.doe@example.com", position);
         employee.setId(1L);
 
-        given(this.positionService.getAll()).willReturn(List.of(position));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
         given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
 
         // When & Then
@@ -125,7 +125,7 @@ public class EmployeeControllerTest {
             fail(e.getMessage());
         }
 
-        verify(this.positionService, times(1)).getAll();
+        verify(this.positionService, times(1)).getAllPositions(Sort.by("id"));
         verify(this.employeeService, times(1)).getEmployeeById(1L);
     }
 
@@ -173,7 +173,7 @@ public class EmployeeControllerTest {
     public void showFilterPage() {
         // Given
         Position position = new Position(1L, "Developer");
-        given(this.positionService.getAll()).willReturn(List.of(position));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
 
         // When & Then
         try {
@@ -185,7 +185,7 @@ public class EmployeeControllerTest {
         } catch (Exception e) {
             fail(e.getMessage());
         }
-        verify(this.positionService, times(1)).getAll();
+        verify(this.positionService, times(1)).getAllPositions(Sort.by("id"));
     }
 
     @Test
@@ -244,7 +244,7 @@ public class EmployeeControllerTest {
         Page<Employee> employeePage = new PageImpl<>(employees, PageRequest.of(0, 10), 1);
 
         given(this.employeeService.getAllEmployees(any(Pageable.class))).willReturn(employeePage);
-        given(this.positionService.getAll()).willReturn(List.of(position1));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position1));
 
         mockMvc.perform(post("/employees/")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
@@ -283,7 +283,7 @@ public class EmployeeControllerTest {
     public void shouldNotUpdateEmployeeWithShortFirstName() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
-        given(this.positionService.getAll()).willReturn(List.of(position));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
 
         // When & Then — validation fails, returns edit form with error
         mockMvc.perform(post("/employees/update/1")
