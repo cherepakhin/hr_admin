@@ -4,6 +4,7 @@ import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
+import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -116,20 +117,18 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldReturn404WhenEditEmployeeNotFound() {
+    public void shouldRedirectWhenEditEmployeeNotFound() {
         // Given
-        given(this.employeeService.getEmployeeById(999L)).willThrow(new IllegalArgumentException("Employee not exist with id=999"));
+        given(this.employeeService.getEmployeeById(999L)).willThrow(new EmployeeNotFoundException("Employee not found with id=999"));
 
         // When & Then
-        Exception excp = null;
         try {
-            mockMvc.perform(get("/employees/edit/999"));
+            mockMvc.perform(get("/employees/edit/999"))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/employees/"));
         } catch (Exception e) {
-            excp = e;
+            fail(e.getMessage());
         }
-
-        assertNotNull(excp);
-        assertEquals("Request processing failed: java.lang.IllegalArgumentException: Employee not exist with id=999", excp.getMessage());
     }
 
     @Test
@@ -175,21 +174,20 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldThrowExceptionWhenDeleteNonExistentEmployee() {
+    public void shouldRedirectWhenDeleteNonExistentEmployee() {
         // Given
         Long id = 999L;
-        doThrow(new IllegalArgumentException("Employee not exist with id=" + id)).when(this.employeeService).deleteEmployee(id);
+        doThrow(new EmployeeNotFoundException("Employee not found with id=" + id)).when(this.employeeService).deleteEmployee(id);
 
         // When & Then
-        Exception exception = null;
         try {
-            mockMvc.perform(get("/employees/delete/" + id));
+            mockMvc.perform(get("/employees/")); // set current page for return
+            mockMvc.perform(get("/employees/delete/" + id))
+                    .andExpect(status().is3xxRedirection())
+                    .andExpect(redirectedUrl("/employees/"));
         } catch (Exception e) {
-            exception = e;
+            fail(e.getMessage());
         }
-
-        assertNotNull(exception);
-        assertTrue(exception.getMessage().contains("Employee not exist with id=" + id));
     }
 
     @Test

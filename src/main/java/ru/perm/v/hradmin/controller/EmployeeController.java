@@ -16,6 +16,7 @@ import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
+import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 
 import java.util.Collections;
 import java.util.List;
@@ -83,13 +84,17 @@ public class EmployeeController {
     @GetMapping("/edit/{id}")
     public String showEditForm(@org.springframework.web.bind.annotation.PathVariable("id") Long id, Model model) {
         log.info("showEditForm");
-        Employee employee = employeeService.getEmployeeById(id);
-        log.info("/employees/edit/{id}");
-        log.info("Edit employee = {}", employee);
-        model.addAttribute("employee", employee);
-        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-        model.addAttribute("prevPage", "/");
-        return NamesView.EDIT_EMPLOYEE;
+        try {
+            Employee employee = employeeService.getEmployeeById(id);
+            log.info("/employees/edit/{id}");
+            log.info("Edit employee = {}", employee);
+            model.addAttribute("employee", employee);
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
+            model.addAttribute("prevPage", "/");
+            return NamesView.EDIT_EMPLOYEE;
+        } catch (EmployeeNotFoundException e) {
+            return "redirect:/employees/";
+        }
     }
 
     @PostMapping("/update/{id}")
@@ -106,7 +111,11 @@ public class EmployeeController {
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
-        employeeService.updateEmployee(id, employee);
+        try {
+            employeeService.updateEmployee(id, employee);
+        } catch (EmployeeNotFoundException e) {
+            return "redirect:/employees/";
+        }
         log.info("/employees/update/");
         return "redirect:/employees/";
     }
@@ -114,7 +123,11 @@ public class EmployeeController {
     @GetMapping("/delete/{id}")
     public String deleteEmployee(@org.springframework.web.bind.annotation.PathVariable Long id) {
         log.info("deleteEmployee");
-        employeeService.deleteEmployee(id);
+        try {
+            employeeService.deleteEmployee(id);
+        } catch (EmployeeNotFoundException e) {
+            return "redirect:/employees/";
+        }
         log.info("/employees/delete/{}", id);
         return "redirect:/employees/";
     }
