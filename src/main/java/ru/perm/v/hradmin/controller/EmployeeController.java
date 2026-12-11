@@ -17,6 +17,7 @@ import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -167,7 +168,7 @@ public class EmployeeController {
                 .collect(Collectors.toList());
         log.debug("positions: {}", positions);
         if (!positionId.equals(-1L)) {
-            positions = positions.stream().filter(p -> p.equals(positionId)).toList();
+            positions = Collections.singletonList(positionId);
         }
         if (sortField.equals("position")) {
             sortField = "position.name";

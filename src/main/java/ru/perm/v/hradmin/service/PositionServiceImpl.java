@@ -1,5 +1,7 @@
 package ru.perm.v.hradmin.service;
 
+import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.repository.PositionRepository;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
@@ -35,7 +37,7 @@ public class PositionServiceImpl implements PositionService {
     public Position getPositionById(Long id) {
         log.info("getPositionById id={}", id);
         return positionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid position ID: " + id));
+                .orElseThrow(() -> new PositionNotFoundException("Invalid position ID: " + id));
     }
 
     @Override
@@ -43,7 +45,7 @@ public class PositionServiceImpl implements PositionService {
         log.info("createPosition position={}", position);
         if (positionRepository.existsByName(position.getName())) {
             log.error("Position with name '{}' already exists", position.getName());
-            throw new IllegalArgumentException("Position with name " + position.getName() + " already exists");
+            throw new PositionAlreadyExistsException("Position with name " + position.getName() + " already exists");
         }
         return positionRepository.save(position);
     }
@@ -52,10 +54,10 @@ public class PositionServiceImpl implements PositionService {
     public Position updatePosition(Long id, Position position) {
         log.info("updatePosition id={} position={}", id, position);
         Position existing = positionRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Invalid position ID: " + id));
+                .orElseThrow(() -> new PositionNotFoundException("Invalid position ID: " + id));
         if (positionRepository.existsByNameAndIdNot(position.getName(), id)) {
             log.error("Position with name {} already exists", position.getName());
-            throw new IllegalArgumentException("Position with name " + position.getName() + " already exists");
+            throw new PositionAlreadyExistsException("Position with name " + position.getName() + " already exists");
         }
         position.setId(id);
         return positionRepository.save(position);
