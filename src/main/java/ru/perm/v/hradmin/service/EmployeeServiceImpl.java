@@ -2,6 +2,7 @@ package ru.perm.v.hradmin.service;
 
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
+import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -36,7 +37,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee getEmployeeById(Long id) {
         log.info("getEmployeeById id={}", id);
         return employeeRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Employee not found with id=" + id));
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
     }
 
     @Override
@@ -49,7 +50,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     public Employee updateEmployee(Long id, Employee employee) {
         log.info("updateEmployee id={} employee={}", id, employee);
         Employee existing = employeeRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Employee not found with id=" + id));
+                .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
         employee.setId(id);
         return employeeRepository.save(employee);
     }
@@ -59,7 +60,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         log.info("deleteEmployee id={}", id);
         if (!employeeRepository.existsById(id)) {
             log.error("Employee not found with id={}", id);
-            throw new IllegalArgumentException("Employee not found with id=" + id);
+            throw new EmployeeNotFoundException("Employee not found with id=" + id);
         }
         employeeRepository.deleteById(id);
     }

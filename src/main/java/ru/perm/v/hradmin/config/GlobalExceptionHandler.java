@@ -1,6 +1,7 @@
 package ru.perm.v.hradmin.config;
 
 import ru.perm.v.hradmin.dto.ErrorResponse;
+import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
 import ru.perm.v.hradmin.exception.PositionInUseException;
 import ru.perm.v.hradmin.exception.PositionNotFoundException;
@@ -18,6 +19,17 @@ import java.time.LocalDateTime;
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+
+    @ExceptionHandler(EmployeeNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleEmployeeNotFoundException(EmployeeNotFoundException ex) {
+        log.warn("Employee not found: {}", ex.getMessage());
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.NOT_FOUND.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
 
     @ExceptionHandler(PositionNotFoundException.class)
     public ResponseEntity<ErrorResponse> handlePositionNotFoundException(PositionNotFoundException ex) {
