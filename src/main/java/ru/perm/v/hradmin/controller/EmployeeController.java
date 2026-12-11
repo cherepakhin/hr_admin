@@ -45,11 +45,10 @@ public class EmployeeController {
 
     @org.springframework.web.bind.annotation.GetMapping("/")
     public String listEmployees(Model model,
-                                @RequestParam(defaultValue = "0") int page,
-                                @RequestParam(defaultValue = "10") int size,
-                                @RequestParam(defaultValue = "id") String sortField,
-                                @RequestParam(defaultValue = "asc") String direction
-
+                                @RequestParam(required = false, defaultValue = "0") int page,
+                                @RequestParam(required = false, defaultValue = "10") int size,
+                                @RequestParam(required = false, defaultValue = "id") String sortField,
+                                @RequestParam(required = false, defaultValue = "asc") String direction
     ) {
         log.info("listEmployees. page: {}, sortField: {}, direction: {}", page, sortField, direction);
         this.refreshEmployees(model, page, size, sortField, direction);
