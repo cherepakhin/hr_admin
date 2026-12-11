@@ -44,7 +44,7 @@ public class PositionServiceImpl implements PositionService {
     public Position createPosition(Position position) {
         log.info("createPosition position={}", position);
         if (positionRepository.existsByName(position.getName())) {
-            log.error("Position with name '{}' already exists", position.getName());
+            log.warn("Position with name '{}' already exists", position.getName());
             throw new PositionAlreadyExistsException("Position with name " + position.getName() + " already exists");
         }
         return positionRepository.save(position);
@@ -56,7 +56,7 @@ public class PositionServiceImpl implements PositionService {
         Position existing = positionRepository.findById(id)
                 .orElseThrow(() -> new PositionNotFoundException("Invalid position ID: " + id));
         if (positionRepository.existsByNameAndIdNot(position.getName(), id)) {
-            log.error("Position with name {} already exists", position.getName());
+            log.warn("Position with name {} already exists", position.getName());
             throw new PositionAlreadyExistsException("Position with name " + position.getName() + " already exists");
         }
         position.setId(id);
