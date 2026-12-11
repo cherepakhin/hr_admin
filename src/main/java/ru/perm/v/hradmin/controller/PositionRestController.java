@@ -26,6 +26,6 @@ public class PositionRestController {
     public Map<String, Boolean> canDeletePosition(@PathVariable Long id) {
         log.info("Verify delete position id: {}", id);
         boolean deleteable = positionService.canDeletePosition(id);
-        return Map.of("deleteable", deleteable);
+        return Map.of("deletable", deleteable);
     }
 }

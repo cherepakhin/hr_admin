@@ -21,7 +21,7 @@ class PositionRestControllerTest {
 		PositionRestController positionRestController = new PositionRestController(mockPositionService);
 		Map<String, Boolean> answerCanDelete = positionRestController.canDeletePosition(POSITION_ID);
 
-		assertEquals(Map.of("deleteable", false), answerCanDelete);
+		assertEquals(Map.of("deletable", false), answerCanDelete);
 	}
 
 	@Test
@@ -34,6 +34,6 @@ class PositionRestControllerTest {
 		PositionRestController positionRestController = new PositionRestController(mockPositionService);
 		Map<String, Boolean> answerCanDelete = positionRestController.canDeletePosition(POSITION_ID);
 
-		assertEquals(Map.of("deleteable", true), answerCanDelete);
+		assertEquals(Map.of("deletable", true), answerCanDelete);
 	}
 }
