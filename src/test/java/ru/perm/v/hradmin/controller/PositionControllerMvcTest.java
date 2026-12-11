@@ -23,6 +23,8 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
+import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -128,7 +130,7 @@ public class PositionControllerMvcTest {
 	public void shouldNotCreateDuplicatePosition() throws Exception {
 		// Given
 		String NAME = "Developer";
-		doThrow(new IllegalArgumentException("Position with name " + NAME + " already exists"))
+		doThrow(new PositionAlreadyExistsException("Position with name " + NAME + " already exists"))
 				.when(positionService).createPosition(any(Position.class));
 
 		// When & Then
@@ -171,12 +173,12 @@ public class PositionControllerMvcTest {
 	@Test
 	public void shouldReturnErrorWhenEditPositionNotFound() throws Exception {
 		// Given
-		when(positionService.getPositionById(999L)).thenThrow(new IllegalArgumentException("Invalid position ID: 999"));
+		when(positionService.getPositionById(999L)).thenThrow(new PositionNotFoundException("Invalid position ID: 999"));
 
 		// When & Then
 		assertThatThrownBy(() -> mockMvc.perform(get("/positions/edit/999")))
 				.cause()
-				.isInstanceOf(IllegalArgumentException.class)
+				.isInstanceOf(PositionNotFoundException.class)
 				.hasMessage("Invalid position ID: 999");
 	}
 
@@ -204,7 +206,7 @@ public class PositionControllerMvcTest {
 		String DUPLICATE_NAME = "Developer";
 		when(positionService.getPositionById(ID)).thenReturn(new Position(ID, "Tester"));
 		when(positionService.updatePosition(eq(ID), any(Position.class)))
-				.thenThrow(new IllegalArgumentException("Position with name " + DUPLICATE_NAME + " already exists"));
+				.thenThrow(new PositionAlreadyExistsException("Position with name " + DUPLICATE_NAME + " already exists"));
 
 		// When & Then
 		mockMvc.perform(post("/positions/update/" + ID)
