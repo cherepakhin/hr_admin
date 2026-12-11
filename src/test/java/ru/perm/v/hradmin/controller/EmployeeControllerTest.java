@@ -75,7 +75,7 @@ public class EmployeeControllerTest {
     @Test
     public void shouldShowCreateForm() {
         // Given
-        given(this.positionService.getAllPositions(Sort.unsorted())).willReturn(Collections.singletonList(new Position(1L, "Developer")));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(Collections.singletonList(new Position(1L, "Developer")));
 
         // When & Then
         try {
@@ -224,7 +224,7 @@ public class EmployeeControllerTest {
     public void shouldSaveEmployeeWhenValidData() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
-        given(this.positionService.getAllPositions(Sort.unsorted())).willReturn(List.of(position));
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
         given(this.employeeService.createEmployee(any(Employee.class))).willReturn(new Employee("John", "Doe", "john@example.com", position));
 
         // When & Then
