@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.PositionService;
 import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -91,8 +92,12 @@ public class PositionController {
 
     @RequestMapping("/edit/{id}")
     public String showEditForm(@PathVariable Long id, Model model) {
-        Position position = positionService.getPositionById(id);
-        model.addAttribute("position", position);
+        try {
+            Position position = positionService.getPositionById(id);
+            model.addAttribute("position", position);
+        } catch (PositionNotFoundException e) {
+            return "redirect:/positions/";
+        }
         return NamesView.EDIT_POSITION;
     }
 
