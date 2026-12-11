@@ -1,5 +1,6 @@
 package ru.perm.v.hradmin.controller;
 
+import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -39,6 +40,9 @@ class EmployeeControllerUnitTest {
 
     @Mock
     private Model model;
+
+    @Mock
+    private Validator validator;
 
     @org.mockito.InjectMocks
     private EmployeeController controller;
