@@ -58,10 +58,6 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public void deleteEmployee(Long id) {
         log.info("deleteEmployee id={}", id);
-        if (!employeeRepository.existsById(id)) {
-            log.error("Employee not found with id={}", id);
-            throw new EmployeeNotFoundException("Employee not found with id=" + id);
-        }
         employeeRepository.deleteById(id);
     }
 
