@@ -31,6 +31,8 @@ public class PositionController {
 
     private static final Logger log = LoggerFactory.getLogger(PositionController.class);
 
+    private static final String ERROR_DUPLICATE_POSITION = "Должность с таким названием уже существует.";
+
     private final PositionService positionService;
     private final Validator validator;
 
@@ -85,7 +87,7 @@ public class PositionController {
             positionService.createPosition(position);
         } catch (PositionAlreadyExistsException e) {
             model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", "Должность с таким названием уже существует.");
+            model.addAttribute("error_for_name", ERROR_DUPLICATE_POSITION);
             return NamesView.CREATE_POSITION;
         }
         return "redirect:/positions/";
@@ -115,7 +117,7 @@ public class PositionController {
             positionService.updatePosition(id, position);
         } catch (PositionAlreadyExistsException e) {
             model.addAttribute("name", position.getName());
-            model.addAttribute("error_for_name", "Должность с таким названием уже существует.");
+            model.addAttribute("error_for_name", ERROR_DUPLICATE_POSITION);
             position.setId(id);
             return NamesView.EDIT_POSITION;
         }
