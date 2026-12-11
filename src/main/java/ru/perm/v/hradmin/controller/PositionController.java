@@ -70,6 +70,7 @@ public class PositionController {
         Position position = new Position();
         position.setName("");
         model.addAttribute("position", position);
+        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         return NamesView.CREATE_POSITION;
     }
 
