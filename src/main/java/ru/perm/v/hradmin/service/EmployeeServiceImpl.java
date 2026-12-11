@@ -43,6 +43,10 @@ public class EmployeeServiceImpl implements EmployeeService {
     @Override
     public Employee createEmployee(Employee employee) {
         log.info("createEmployee employee={}", employee);
+        if (employee.getEmail() != null && employeeRepository.existsByEmail(employee.getEmail())) {
+            log.warn("Employee with email '{}' already exists", employee.getEmail());
+            throw new IllegalArgumentException("Employee with email " + employee.getEmail() + " already exists");
+        }
         return employeeRepository.save(employee);
     }
 

@@ -77,7 +77,14 @@ public class EmployeeController {
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.CREATE_EMPLOYEE;
         }
-        employeeService.createEmployee(employee);
+        try {
+            employeeService.createEmployee(employee);
+        } catch (IllegalArgumentException e) {
+            model.addAttribute("employee", employee);
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
+            model.addAttribute("error_for_email", e.getMessage());
+            return NamesView.CREATE_EMPLOYEE;
+        }
         return "redirect:/";
     }
 

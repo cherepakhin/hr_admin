@@ -28,5 +28,7 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     Optional<Employee> findByEmail(String mail);
 
+    boolean existsByEmail(String mail);
+
     List<Employee> findAllByPositionId(Long positionId);
 }
