@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.PositionService;
+import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -80,7 +81,7 @@ public class PositionController {
         }
         try {
             positionService.createPosition(position);
-        } catch (IllegalArgumentException e) {
+        } catch (PositionAlreadyExistsException e) {
             model.addAttribute("name", position.getName());
             model.addAttribute("error_for_name", "Должность с таким названием уже существует.");
             return NamesView.CREATE_POSITION;
@@ -106,7 +107,7 @@ public class PositionController {
         }
         try {
             positionService.updatePosition(id, position);
-        } catch (IllegalArgumentException e) {
+        } catch (PositionAlreadyExistsException e) {
             model.addAttribute("name", position.getName());
             model.addAttribute("error_for_name", "Должность с таким названием уже существует.");
             position.setId(id);
