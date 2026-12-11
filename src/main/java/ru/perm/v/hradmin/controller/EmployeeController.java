@@ -2,6 +2,7 @@ package ru.perm.v.hradmin.controller;
 
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
@@ -32,12 +33,14 @@ public class EmployeeController {
     private final PositionService positionService;
     private final Validator validator;
 
-    public EmployeeController(EmployeeService employeeService,
-                              PositionService positionService,
-                              Validator validator) {
+    public EmployeeController(EmployeeService employeeService, PositionService positionService) {
         this.employeeService = employeeService;
         this.positionService = positionService;
-        this.validator = validator;
+        this.validator = buildDefaultValidatorFactory().getValidator();
+    }
+
+    private static ValidatorFactory buildDefaultValidatorFactory() {
+        return jakarta.validation.Validation.buildDefaultValidatorFactory();
     }
 
     @org.springframework.web.bind.annotation.GetMapping("/")

@@ -1,11 +1,9 @@
 package ru.perm.v.hradmin.controller;
 
-import jakarta.validation.Validator;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -19,7 +17,6 @@ import org.springframework.test.web.servlet.ResultActions;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.*;
@@ -46,14 +43,6 @@ public class EmployeeControllerTest {
 
     @MockBean
     private PositionService positionService;
-
-    @MockBean
-    private Validator validator;
-
-    @BeforeEach
-    void setUp() {
-        given(this.validator.validate(any())).willReturn(Collections.emptySet());
-    }
 
     @Test
     public void shouldListEmployeesWithPagination() {
@@ -249,5 +238,63 @@ public class EmployeeControllerTest {
                 .andExpect(redirectedUrl("/"));
 
         verify(employeeService, times(1)).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void createEmployeeWhenFirstNameTooLong_DoRedirected() throws Exception {
+        mockMvc.perform(post("/employees/")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "0123456789_0123456789_0123456789_0123456789")
+                        .param("lastName", "LastName")
+                        .param("email", "user@example.com")
+                        .param("position.id", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_firstName"));
+    }
+
+    @Test
+    public void shouldReturnCreateFormWithErrorWhenFirstNameTooShort() throws Exception {
+        Position position1 = new Position(1L, "Position1");
+        Employee emp1 = new Employee("John", "Doe", "john.doe@example.com", position1);
+        emp1.setId(1L);
+
+        List<Employee> employees = asList(emp1);
+        Page<Employee> employeePage = new PageImpl<>(employees, PageRequest.of(0, 10), 1);
+
+        given(this.employeeService.getAllEmployees(any(Pageable.class))).willReturn(employeePage);
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position1));
+
+        mockMvc.perform(post("/employees/")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "Jo")
+                        .param("lastName", "Doe")
+                        .param("email", "jo@example.com")
+                        .param("position.id", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_firstName"));
+
+        verify(employeeService, never()).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void shouldNotUpdateEmployeeWithShortFirstName() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+
+        // When & Then — validation fails, returns edit form with error
+        mockMvc.perform(post("/employees/update/1")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "Jo")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("position.id", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_firstName"));
+
+        verify(employeeService, never()).updateEmployee(any(Long.class), any(Employee.class));
     }
 }
