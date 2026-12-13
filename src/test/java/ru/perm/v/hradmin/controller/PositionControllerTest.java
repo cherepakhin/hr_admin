@@ -60,7 +60,6 @@ public class PositionControllerTest {
 	@Test
 	public void createPositionAndRedirect() throws Exception {
 		String NAME_POSITION = "Manager";
-		given(positionService.existsByName(NAME_POSITION)).willReturn(false);
 
 		mockMvc.perform(post("/positions/")
 						.param("name", NAME_POSITION))

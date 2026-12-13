@@ -12,9 +12,4 @@ public interface PositionService {
     Position updatePosition(Long id, Position position);
     void deletePosition(Long id);
     boolean canDeletePosition(Long id);
-    boolean existsByName(String name);
-    boolean existsByNameAndIdNot(String name, Long id);
-    Long getNextId();
-    List<Position> searchByName(String name);
-    List<Position> searchByNameContainsIgnoreCase(String name);
 }

@@ -115,7 +115,6 @@ public class PositionControllerMvcTest {
 	public void shouldCreatePositionAndRedirect() throws Exception {
 		// Given
 		String NAME = "Tester";
-		when(positionService.existsByName(NAME)).thenReturn(false);
 
 		// When & Then
 		mockMvc.perform(post("/positions/")

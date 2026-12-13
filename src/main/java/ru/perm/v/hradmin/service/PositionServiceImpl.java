@@ -78,31 +78,4 @@ public class PositionServiceImpl implements PositionService {
         log.info("canDeletePosition id={}", id);
         return employeeRepository.countByPositionId(id) == 0;
     }
-
-    @Override
-    public boolean existsByName(String name) {
-        return positionRepository.existsByName(name);
-    }
-
-    @Override
-    public boolean existsByNameAndIdNot(String name, Long id) {
-        return positionRepository.existsByNameAndIdNot(name, id);
-    }
-
-    @Override
-    public Long getNextId() {
-        return positionRepository.getNextId();
-    }
-
-    @Override
-    public List<Position> searchByName(String name) {
-        log.info("searchByName name={}", name);
-        return positionRepository.findPositionByName(name);
-    }
-
-    @Override
-    public List<Position> searchByNameContainsIgnoreCase(String name) {
-        log.info("searchByNameContainsIgnoreCase name={}", name);
-        return positionRepository.findPositionByNameContainsIgnoreCase(name);
-    }
 }
