@@ -2,7 +2,6 @@ package ru.perm.v.hradmin.controller;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.Validator;
-import jakarta.validation.ValidatorFactory;
 import jakarta.validation.ConstraintViolation;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -36,13 +35,9 @@ public class PositionController {
     private final PositionService positionService;
     private final Validator validator;
 
-    public PositionController(PositionService positionService) {
+    public PositionController(PositionService positionService, Validator validator) {
         this.positionService = positionService;
-        this.validator = buildDefaultValidatorFactory().getValidator();
-    }
-
-    private static ValidatorFactory buildDefaultValidatorFactory() {
-        return jakarta.validation.Validation.buildDefaultValidatorFactory();
+        this.validator = validator;
     }
 
     @RequestMapping("/")
