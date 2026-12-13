@@ -70,7 +70,6 @@ public class PositionServiceImpl implements PositionService {
             log.warn("Cannot delete position {}: employees assigned", id);
             throw new IllegalStateException("Cannot delete position: employees are assigned to this position");
         }
-        log.info("Deleting position id={}", id);
         positionRepository.deleteById(id);
     }
 
