@@ -91,8 +91,7 @@ public class EmployeeController {
         log.info("showEditForm");
         try {
             Employee employee = employeeService.getEmployeeById(id);
-            log.info("/employees/edit/{id}");
-            log.info("Edit employee = {}", employee);
+            log.info("/employees/edit/{id}", id);
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("prevPage", getRefererPath(referer));
@@ -107,8 +106,7 @@ public class EmployeeController {
                                  @ModelAttribute Employee employee,
                                  Model model,
                                  @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
-        log.info("updateEmployee");
-        log.info("Update employee = {}", employee);
+        log.info("updateEmployee id={}", id);
         Map<String, String> errors = validateEmployee(employee);
         if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
