@@ -70,7 +70,7 @@ public class EmployeeController {
 
     @PostMapping("/")
     public String createEmployee(@ModelAttribute EmployeeDTO dto, Model model) {
-        log.info("createEmployee firstName={} lastName={}", dto.getFirstName(), dto.getLastName());
+        log.info("createEmployee");
         Map<String, String> errors = validateDTO(dto);
         if (!errors.isEmpty()) {
             model.addAttribute("dto", dto);
@@ -200,8 +200,9 @@ public class EmployeeController {
             @RequestParam(required = false, defaultValue = "lastName") String sortField,
             @RequestParam(required = false, defaultValue = "asc") String direction
     ) {
-        log.info("showAllEmployees page={} size={} firstName={} lastName={} email={} positionId={} sortField={} direction={}",
-                page, size, firstName, lastName, email, positionId, sortField, direction);
+        log.info("showAllEmployees page={} size={} hasFirstName={} hasLastName={} hasEmail={} positionId={} sortField={} direction={}",
+                page, size, firstName != null && !firstName.isBlank(), lastName != null && !lastName.isBlank(),
+                email != null && !email.isBlank(), positionId, sortField, direction);
 
         List<Long> positions = positionService.getAllPositions(Sort.by("id")).stream()
                 .map(Position::getId)
