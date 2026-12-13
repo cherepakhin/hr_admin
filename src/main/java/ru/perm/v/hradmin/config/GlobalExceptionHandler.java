@@ -1,6 +1,7 @@
 package ru.perm.v.hradmin.config;
 
 import ru.perm.v.hradmin.dto.ErrorResponse;
+import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
 import ru.perm.v.hradmin.exception.PositionInUseException;
@@ -29,6 +30,17 @@ public class GlobalExceptionHandler {
                 LocalDateTime.now()
         );
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    }
+
+    @ExceptionHandler(EmployeeEmailAlreadyExistsException.class)
+    public ResponseEntity<ErrorResponse> handleEmployeeEmailAlreadyExistsException(EmployeeEmailAlreadyExistsException ex) {
+        log.warn("Employee email already exists: {}", ex.getMessage());
+        ErrorResponse error = new ErrorResponse(
+                HttpStatus.CONFLICT.value(),
+                ex.getMessage(),
+                LocalDateTime.now()
+        );
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(error);
     }
 
     @ExceptionHandler(PositionNotFoundException.class)

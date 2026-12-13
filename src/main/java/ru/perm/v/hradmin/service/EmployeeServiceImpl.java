@@ -3,6 +3,7 @@ package ru.perm.v.hradmin.service;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
+import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -45,7 +46,7 @@ public class EmployeeServiceImpl implements EmployeeService {
         log.info("createEmployee employee={}", employee);
         if (employee.getEmail() != null && employeeRepository.existsByEmail(employee.getEmail())) {
             log.warn("Employee with email '{}' already exists", employee.getEmail());
-            throw new IllegalArgumentException("Employee with email " + employee.getEmail() + " already exists");
+            throw new EmployeeEmailAlreadyExistsException("Employee with email " + employee.getEmail() + " already exists");
         }
         return employeeRepository.save(employee);
     }

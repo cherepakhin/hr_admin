@@ -17,6 +17,7 @@ import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
+import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 
 import java.util.Collections;
 import java.util.List;
@@ -79,7 +80,7 @@ public class EmployeeController {
         }
         try {
             employeeService.createEmployee(employee);
-        } catch (IllegalArgumentException e) {
+        } catch (EmployeeEmailAlreadyExistsException e) {
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("error_for_email", e.getMessage());
