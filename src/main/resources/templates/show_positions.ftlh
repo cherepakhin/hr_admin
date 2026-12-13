@@ -128,6 +128,7 @@
         async function canDeletePosition(id, name) {
             const response = await fetch("${springMacroRequestContext.contextPath}/rest/positions/can_delete/" + id);
             const answer = JSON.parse(await response.text());
+
             if (answer.deleteable) {
                 openDeleteModal(id, name);
             } else {
