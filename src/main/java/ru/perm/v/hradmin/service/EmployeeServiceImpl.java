@@ -43,7 +43,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Employee createEmployee(Employee employee) {
-        log.info("createEmployee employee={}", employee);
+        log.info("createEmployee id={}", employee.getId());
         if (employee.getEmail() != null && employeeRepository.existsByEmail(employee.getEmail())) {
             log.warn("Employee with email '{}' already exists", employee.getEmail());
             throw new EmployeeEmailAlreadyExistsException("Employee with email " + employee.getEmail() + " already exists");
@@ -53,7 +53,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Employee updateEmployee(Long id, Employee employee) {
-        log.info("updateEmployee id={} employee={}", id, employee);
+        log.info("updateEmployee id={}", id);
         Employee existing = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
         employee.setId(id);
@@ -74,7 +74,7 @@ public class EmployeeServiceImpl implements EmployeeService {
 
     @Override
     public Page<Employee> searchEmployees(String firstName, String lastName, List<Long> positionIds, String email, Pageable pageable) {
-        log.info("searchEmployees firstName={} lastName={} positionIds={} email={}", firstName, lastName, positionIds, email);
+        log.info("searchEmployees firstName={} lastName={} positionIds={} page={}", firstName, lastName, positionIds, pageable);
         return employeeRepository.findByFiltersAndSort(firstName, lastName, positionIds, email, pageable);
     }
 
