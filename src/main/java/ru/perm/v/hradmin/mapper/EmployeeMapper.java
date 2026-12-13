@@ -1,7 +1,6 @@
 package ru.perm.v.hradmin.mapper;
 
-import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 
@@ -13,7 +12,7 @@ public class EmployeeMapper {
         throw new UnsupportedOperationException("This class should never be instantiated");
     }
 
-    public static Employee toCreateEmployee(EmployeeCreateDTO dto, Position position) {
+    public static Employee toCreateEmployee(EmployeeDTO dto, Position position) {
         Objects.requireNonNull(dto, "dto must not be null");
         Objects.requireNonNull(position, "position must not be null");
         Employee employee = new Employee();
@@ -24,7 +23,7 @@ public class EmployeeMapper {
         return employee;
     }
 
-    public static void updateFromDTO(EmployeeUpdateDTO dto, Employee employee, Position position) {
+    public static void updateFromDTO(EmployeeDTO dto, Employee employee, Position position) {
         Objects.requireNonNull(dto, "dto must not be null");
         Objects.requireNonNull(employee, "employee must not be null");
         Objects.requireNonNull(position, "position must not be null");

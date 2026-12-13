@@ -1,6 +1,6 @@
 package ru.perm.v.hradmin.controller;
 
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.PositionNotFoundException;
@@ -246,7 +246,7 @@ public class EmployeeControllerMvcTest {
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
                 .andExpect(model().attributeExists("employeeId", "error_for_positionId"));
 
-        verify(employeeService, never()).updateEmployee(anyLong(), any(EmployeeUpdateDTO.class), any(Position.class));
+        verify(employeeService, never()).updateEmployee(anyLong(), any(EmployeeDTO.class), any(Position.class));
     }
 
     @Test
@@ -303,7 +303,7 @@ public class EmployeeControllerMvcTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/employees/"));
 
-        ArgumentCaptor<EmployeeUpdateDTO> dtoCaptor = ArgumentCaptor.forClass(EmployeeUpdateDTO.class);
+        ArgumentCaptor<EmployeeDTO> dtoCaptor = ArgumentCaptor.forClass(EmployeeDTO.class);
         verify(employeeService).updateEmployee(eq(1L), dtoCaptor.capture(), eq(newPosition));
         assertEquals("Johnny", dtoCaptor.getValue().getFirstName());
         assertEquals(2L, dtoCaptor.getValue().getPositionId());
@@ -315,7 +315,7 @@ public class EmployeeControllerMvcTest {
         Position position = new Position(1L, "Developer");
         given(this.positionService.getPositionById(1L)).willReturn(position);
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
-        given(this.employeeService.updateEmployee(eq(1L), any(EmployeeUpdateDTO.class), eq(position)))
+        given(this.employeeService.updateEmployee(eq(1L), any(EmployeeDTO.class), eq(position)))
                 .willThrow(new EmployeeEmailAlreadyExistsException(
                         "Employee with email taken@example.com already exists"));
 

@@ -12,8 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Validator;
-import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -86,7 +85,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void createEmployee_validEmployee_savesAndRedirects() {
-        EmployeeCreateDTO dto = new EmployeeCreateDTO();
+        EmployeeDTO dto = new EmployeeDTO();
         dto.setFirstName("John");
         dto.setLastName("Doe");
         dto.setEmail("john@example.com");
@@ -110,7 +109,7 @@ class EmployeeControllerUnitTest {
         String view = controller.showCreateForm(model);
 
         assertEquals(NamesView.CREATE_EMPLOYEE, view);
-        verify(model).addAttribute(eq("dto"), any(EmployeeCreateDTO.class));
+        verify(model).addAttribute(eq("dto"), any(EmployeeDTO.class));
         verify(model).addAttribute(eq("positions"), any());
     }
 
@@ -141,7 +140,7 @@ class EmployeeControllerUnitTest {
 
     @Test
     void updateEmployee_validDto_savesAndRedirects() {
-        EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
+        EmployeeDTO dto = new EmployeeDTO();
         dto.setFirstName("John");
         dto.setLastName("Doe");
         dto.setEmail("john@example.com");

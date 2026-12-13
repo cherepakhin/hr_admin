@@ -5,7 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -33,8 +33,8 @@ class EmployeeServiceImplTest {
         return new Position(1L, "Developer");
     }
 
-    private EmployeeUpdateDTO dto(String firstName, String email) {
-        EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
+    private EmployeeDTO dto(String firstName, String email) {
+        EmployeeDTO dto = new EmployeeDTO();
         dto.setFirstName(firstName);
         dto.setLastName("Doe");
         dto.setEmail(email);

@@ -6,7 +6,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -85,6 +85,6 @@ public class EmployeeControllerValidationTest {
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_firstName"));
 
-        verify(employeeService, never()).updateEmployee(any(Long.class), any(EmployeeUpdateDTO.class), any(Position.class));
+        verify(employeeService, never()).updateEmployee(any(Long.class), any(EmployeeDTO.class), any(Position.class));
     }
 }

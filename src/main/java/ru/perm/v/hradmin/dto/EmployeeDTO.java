@@ -5,7 +5,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-public class EmployeeUpdateDTO {
+public class EmployeeDTO {
 
     @NotBlank(message = "Имя обязательно")
     @Size(min = 3, max = 15, message = "Имя должно быть от 3 до 15 символов")
@@ -22,7 +22,7 @@ public class EmployeeUpdateDTO {
     @NotNull(message = "Выберите должность")
     private Long positionId;
 
-    public EmployeeUpdateDTO() {
+    public EmployeeDTO() {
     }
 
     public String getFirstName() {

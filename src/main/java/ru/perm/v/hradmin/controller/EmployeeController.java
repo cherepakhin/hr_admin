@@ -12,8 +12,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
-import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.mapper.EmployeeMapper;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -64,13 +63,13 @@ public class EmployeeController {
     @GetMapping("/new")
     public String showCreateForm(Model model) {
         log.info("showCreateForm");
-        model.addAttribute("dto", new EmployeeCreateDTO());
+        model.addAttribute("dto", new EmployeeDTO());
         model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         return NamesView.CREATE_EMPLOYEE;
     }
 
     @PostMapping("/")
-    public String createEmployee(@ModelAttribute EmployeeCreateDTO dto, Model model) {
+    public String createEmployee(@ModelAttribute EmployeeDTO dto, Model model) {
         log.info("createEmployee firstName={} lastName={}", dto.getFirstName(), dto.getLastName());
         Map<String, String> errors = validateDTO(dto);
         if (!errors.isEmpty()) {
@@ -103,7 +102,7 @@ public class EmployeeController {
         log.info("showEditForm");
         try {
             Employee employee = employeeService.getEmployeeById(id);
-            EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
+            EmployeeDTO dto = new EmployeeDTO();
             dto.setFirstName(employee.getFirstName());
             dto.setLastName(employee.getLastName());
             dto.setEmail(employee.getEmail());
@@ -121,7 +120,7 @@ public class EmployeeController {
 
     @PostMapping("/update/{id}")
     public String updateEmployee(@org.springframework.web.bind.annotation.PathVariable("id") Long id,
-                                 @ModelAttribute EmployeeUpdateDTO dto,
+                                 @ModelAttribute EmployeeDTO dto,
                                  Model model,
                                  HttpServletRequest request) {
         log.info("updateEmployee id={}", id);
@@ -235,29 +234,15 @@ public class EmployeeController {
         return NamesView.SHOW_EMPLOYEES;
     }
 
-    private void addEditFormAttributes(Model model, Long id, EmployeeUpdateDTO dto, HttpServletRequest request) {
+    private void addEditFormAttributes(Model model, Long id, EmployeeDTO dto, HttpServletRequest request) {
         model.addAttribute("employeeId", id);
         model.addAttribute("dto", dto);
         model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
         model.addAttribute("prevPage", getRefererPath(request));
     }
 
-    private Map<String, String> validateDTO(EmployeeCreateDTO dto) {
-        Set<ConstraintViolation<EmployeeCreateDTO>> violations = validator.validate(dto);
-        if (violations.isEmpty()) {
-            return Map.of();
-        }
-        return violations.stream().collect(
-                Collectors.toMap(
-                        v -> v.getPropertyPath().toString(),
-                        ConstraintViolation::getMessage,
-                        (existing, replacement) -> existing
-                )
-        );
-    }
-
-    private Map<String, String> validateDTO(EmployeeUpdateDTO dto) {
-        Set<ConstraintViolation<EmployeeUpdateDTO>> violations = validator.validate(dto);
+    private Map<String, String> validateDTO(EmployeeDTO dto) {
+        Set<ConstraintViolation<EmployeeDTO>> violations = validator.validate(dto);
         if (violations.isEmpty()) {
             return Map.of();
         }

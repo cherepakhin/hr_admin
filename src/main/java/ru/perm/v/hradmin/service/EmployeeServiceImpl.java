@@ -1,6 +1,6 @@
 package ru.perm.v.hradmin.service;
 
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.mapper.EmployeeMapper;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -55,7 +55,7 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee updateEmployee(Long id, EmployeeUpdateDTO dto, Position position) {
+    public Employee updateEmployee(Long id, EmployeeDTO dto, Position position) {
         log.info("updateEmployee id={}", id);
         Employee existing = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
