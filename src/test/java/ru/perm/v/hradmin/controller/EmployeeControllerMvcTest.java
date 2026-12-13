@@ -316,6 +316,31 @@ public class EmployeeControllerMvcTest {
     }
 
     @Test
+    public void shouldShowEmailErrorWhenUpdatingToExistingEmail() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        Employee employee = new Employee("John", "Doe", "john@example.com", position);
+        employee.setId(1L);
+        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
+        given(this.positionService.getPositionById(1L)).willReturn(position);
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+        given(this.employeeService.updateEmployee(eq(1L), any(Employee.class)))
+                .willThrow(new EmployeeEmailAlreadyExistsException(
+                        "Employee with email taken@example.com already exists"));
+
+        // When & Then
+        mockMvc.perform(post("/employees/update/1")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "taken@example.com")
+                        .param("positionId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
+                .andExpect(model().attributeExists("employee", "error_for_email"));
+    }
+
+    @Test
     public void shouldShowValidationErrorWhenEmailAlreadyExists() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");

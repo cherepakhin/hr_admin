@@ -156,6 +156,13 @@ public class EmployeeController {
             employeeService.updateEmployee(id, employee);
         } catch (EmployeeNotFoundException e) {
             return "redirect:" + getRefererPath(request);
+        } catch (EmployeeEmailAlreadyExistsException e) {
+            model.addAttribute("employee", employee);
+            model.addAttribute("dto", dto);
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
+            model.addAttribute("prevPage", getRefererPath(request));
+            model.addAttribute("error_for_email", e.getMessage());
+            return NamesView.EDIT_EMPLOYEE;
         }
         log.info("/employees/update/");
         return "redirect:" + getRefererPath(request);

@@ -56,6 +56,13 @@ public class EmployeeServiceImpl implements EmployeeService {
         log.info("updateEmployee id={}", id);
         Employee existing = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
+        if (employee.getEmail() != null
+                && !employee.getEmail().equals(existing.getEmail())
+                && employeeRepository.existsByEmail(employee.getEmail())) {
+            log.warn("Employee with email '{}' already exists", employee.getEmail());
+            throw new EmployeeEmailAlreadyExistsException(
+                    "Employee with email " + employee.getEmail() + " already exists");
+        }
         employee.setId(id);
         return employeeRepository.save(employee);
     }
