@@ -31,4 +31,6 @@ public interface EmployeeRepository extends JpaRepository<Employee, Long> {
     boolean existsByEmail(String mail);
 
     List<Employee> findAllByPositionId(Long positionId);
+
+    long countByPositionId(Long positionId);
 }

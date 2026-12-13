@@ -77,11 +77,7 @@ public class PositionServiceImpl implements PositionService {
     @Override
     public boolean canDeletePosition(Long id) {
         log.info("canDeletePosition id={}", id);
-        int countEmpls = employeeRepository.findAllByPositionId(id).size();
-
-        log.info("employee for id={} countEmpls={} canDelete={}", id, countEmpls, countEmpls == 0);
-
-        return countEmpls == 0;
+        return employeeRepository.countByPositionId(id) == 0;
     }
 
     @Override
