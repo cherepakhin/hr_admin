@@ -137,7 +137,11 @@ public class PositionController {
     @RequestMapping(value = "/delete/{id}", method = org.springframework.web.bind.annotation.RequestMethod.GET)
     public String deletePosition(@PathVariable Long id) {
         log.info("deletePosition id={}", id);
-        positionService.deletePosition(id);
+        try {
+            positionService.deletePosition(id);
+        } catch (IllegalStateException e) {
+            return "redirect:/positions/";
+        }
         return "redirect:/positions/";
     }
 }
