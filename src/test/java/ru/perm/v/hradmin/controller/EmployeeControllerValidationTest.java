@@ -83,9 +83,10 @@ public class EmployeeControllerValidationTest {
     public void shouldNotUpdateEmployeeWithShortFirstName() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
+        Employee employee = new Employee("John", "Doe", "john@example.com", position);
+        employee.setId(1L);
         given(this.positionService.getAllPositions(any())).willReturn(List.of(position));
-        given(this.positionService.getPositionById(1L)).willReturn(position);
-        given(this.employeeService.getEmployeeById(1L)).willReturn(new Employee("John", "Doe", "john@example.com", position));
+        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
 
         // When & Then — validation fails, returns edit form with error
         mockMvc.perform(post("/employees/update/1")

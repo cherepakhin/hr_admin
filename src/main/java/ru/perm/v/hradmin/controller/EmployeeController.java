@@ -124,8 +124,15 @@ public class EmployeeController {
                                  Model model,
                                  HttpServletRequest request) {
         log.info("updateEmployee id={}", id);
+        Employee employee;
+        try {
+            employee = employeeService.getEmployeeById(id);
+        } catch (EmployeeNotFoundException e) {
+            return "redirect:" + getRefererPath(request);
+        }
         Map<String, String> errors = validateDTO(dto);
         if (!errors.isEmpty()) {
+            model.addAttribute("employee", employee);
             model.addAttribute("dto", dto);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("prevPage", getRefererPath(request));
@@ -133,7 +140,6 @@ public class EmployeeController {
             return NamesView.EDIT_EMPLOYEE;
         }
         try {
-            Employee employee = employeeService.getEmployeeById(id);
             Position position = positionService.getPositionById(dto.getPositionId());
             EmployeeMapper.updateFromDTO(dto, employee, position);
             employeeService.updateEmployee(id, employee);
