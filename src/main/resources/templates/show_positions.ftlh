@@ -117,7 +117,7 @@
                 </svg>
                 Не могу удалить
             </div>
-            <p>Не могу удалить, т.к. есть сотрудники с этой должностью. Сначала нужно перевести их на другую должность.</p>
+            <p>Не могу удалить, т.к. есть сотрудники с этой должностью: <strong id="canNotDeleteName"></strong>. Сначала нужно перевести их на другую должность.</p>
             <div class="modal-actions">
                 <button onclick="closeCanNotDeleteModal()" class="btn-cancel">Закрыть</button>
             </div>
@@ -136,7 +136,8 @@
             }
         }
 
-        async function openCanNotBeDeleteModal() {
+        function openCanNotBeDeleteModal(id, name) {
+            document.getElementById('canNotDeleteName').textContent = name;
             const modal = document.getElementById('canNotDeleteModal');
             modal.style.display = 'flex';
             setTimeout(() => modal.classList.add('show'), 10);
