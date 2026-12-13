@@ -45,7 +45,7 @@ public class EmployeeControllerTest {
     private PositionService positionService;
 
     @Test
-    public void shouldListEmployeesWithPagination() {
+    public void shouldListEmployeesWithPagination() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
         Employee emp1 = new Employee("Firstname1", "Lastname1", "empl1@example.com", position);
@@ -56,7 +56,7 @@ public class EmployeeControllerTest {
         given(this.employeeService.getAllEmployees(any(Pageable.class))).willReturn(employeePage);
 
         // When & Then
-        ResultActions resultActions = mockMvc.perform(get("/employees/"))
+        mockMvc.perform(get("/employees/"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("index"))
                 .andExpect(model().attributeExists("employees"))
@@ -70,7 +70,7 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldShowCreateForm() {
+    public void shouldShowCreateForm() throws Exception {
         // Given
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(Collections.singletonList(new Position(1L, "Developer")));
 
@@ -84,7 +84,7 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void showEditFormForEmployee() {
+    public void showEditFormForEmployee() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
         Employee employee = new Employee("John", "Doe", "john.doe@example.com", position);
@@ -105,7 +105,7 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldRedirectWhenEditEmployeeNotFound() {
+    public void shouldRedirectWhenEditEmployeeNotFound() throws Exception {
         // Given
         given(this.employeeService.getEmployeeById(999L)).willThrow(new EmployeeNotFoundException("Employee not found with id=999"));
 
@@ -116,7 +116,7 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldDeleteEmployeeAndRedirect() {
+    public void shouldDeleteEmployeeAndRedirect() throws Exception {
         Position position = new Position(1L, "Developer");
         Employee employee = new Employee("John", "Doe", "john.doe@example.com", position);
         Long EMPLOYEE_ID = 1L;
@@ -135,7 +135,7 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void showFilterPage() {
+    public void showFilterPage() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
@@ -151,20 +151,19 @@ public class EmployeeControllerTest {
     }
 
     @Test
-    public void shouldRedirectWhenDeleteNonExistentEmployee() {
+    public void shouldRedirectWhenDeleteNonExistentEmployee() throws Exception {
         // Given
         Long id = 999L;
         doThrow(new EmployeeNotFoundException("Employee not found with id=" + id)).when(this.employeeService).deleteEmployee(id);
 
         // When & Then
-        mockMvc.perform(get("/employees/")); // set current page for return
         mockMvc.perform(get("/employees/delete/" + id))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/employees/"));
     }
 
     @Test
-    public void refreshEmployeesWithSortingAndPagination() {
+    public void refreshEmployeesWithSortingAndPagination() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
         Employee emp1 = new Employee("Firstname1", "Lastname1", "empl1@example.com", position);

@@ -96,7 +96,7 @@ public class PositionControllerTest {
 	}
 
 	@Test
-	public void return404WhenPositionNotFoundForEdit() {
+	public void return404WhenPositionNotFoundForEdit() throws Exception {
 		Long POSITION_ID = 999L;
 		given(positionService.getPositionById(POSITION_ID))
 				.willThrow(new PositionNotFoundException("Invalid position ID: " + POSITION_ID));
@@ -159,7 +159,7 @@ public class PositionControllerTest {
 	}
 
 	@Test
-	public void shouldReturnBadRequestWhenDirectionIsInvalid() {
+	public void shouldReturnBadRequestWhenDirectionIsInvalid() throws Exception {
 		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 
@@ -169,7 +169,7 @@ public class PositionControllerTest {
 	}
 
 	@Test
-	public void shouldReturnBadRequestWhenSrtFieldEqNameIsInvalid() {
+	public void shouldReturnBadRequestWhenSrtFieldEqNameIsInvalid() throws Exception {
 		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 

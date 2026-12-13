@@ -175,11 +175,10 @@ public class PositionControllerMvcTest {
 		// Given
 		when(positionService.getPositionById(999L)).thenThrow(new PositionNotFoundException("Invalid position ID: 999"));
 
-		// When & Then
-		assertThatThrownBy(() -> mockMvc.perform(get("/positions/edit/999")))
-				.cause()
-				.isInstanceOf(PositionNotFoundException.class)
-				.hasMessage("Invalid position ID: 999");
+		// When & Then — controller catches and redirects
+		mockMvc.perform(get("/positions/edit/999"))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/positions/"));
 	}
 
 	@Test
@@ -246,24 +245,20 @@ public class PositionControllerMvcTest {
 	}
 
 	@Test
-	public void shouldReturnBadRequestWhenDirectionIsInvalid() {
-		// When & Then
-		assertThatThrownBy(() -> mockMvc.perform(get("/positions/")
-						.param("direction", "invalid")))
-				.cause()
-				.isInstanceOf(ConstraintViolationException.class)
-				.hasMessageContaining("Направление должно быть 'asc' или 'desc'");
+	public void shouldReturnBadRequestWhenDirectionIsInvalid() throws Exception {
+		// When & Then — GlobalExceptionHandler handles ConstraintViolationException → 400
+		mockMvc.perform(get("/positions/")
+						.param("direction", "invalid"))
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
-	public void shouldReturnBadRequestWhenSortFieldIsInvalid() {
-		// When & Then
-		assertThatThrownBy(() -> mockMvc.perform(get("/positions/")
+	public void shouldReturnBadRequestWhenSortFieldIsInvalid() throws Exception {
+		// When & Then — GlobalExceptionHandler handles ConstraintViolationException → 400
+		mockMvc.perform(get("/positions/")
 						.param("sortField", "invalid")
-						.param("direction", "asc")))
-				.cause()
-				.isInstanceOf(ConstraintViolationException.class)
-				.hasMessageContaining("Направление должно быть 'id' или 'name'");
+						.param("direction", "asc"))
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
