@@ -1,9 +1,8 @@
 package ru.perm.v.hradmin.controller;
 
-import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
-import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -16,12 +15,15 @@ import org.springframework.data.domain.*;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
+import org.mockito.ArgumentCaptor;
 
 import java.util.Collections;
 import java.util.List;
 
 import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
@@ -200,6 +202,117 @@ public class EmployeeControllerMvcTest {
                 .andExpect(redirectedUrl("/"));
 
         verify(employeeService, times(1)).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void shouldShowPositionErrorWhenPositionNotFoundOnCreate() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+        given(this.positionService.getPositionById(999L))
+                .willThrow(new PositionNotFoundException("Invalid position ID: 999"));
+
+        // When & Then
+        mockMvc.perform(post("/employees/")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("positionId", "999"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_positionId"));
+
+        verify(employeeService, never()).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void shouldShowPositionErrorWhenPositionNotFoundOnUpdate() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        Employee employee = new Employee("John", "Doe", "john@example.com", position);
+        employee.setId(1L);
+        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+        given(this.positionService.getPositionById(999L))
+                .willThrow(new PositionNotFoundException("Invalid position ID: 999"));
+
+        // When & Then
+        mockMvc.perform(post("/employees/update/1")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("positionId", "999"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
+                .andExpect(model().attributeExists("employee", "error_for_positionId"));
+
+        verify(employeeService, never()).updateEmployee(anyLong(), any(Employee.class));
+    }
+
+    @Test
+    public void shouldRejectCreateWithoutFirstName() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+
+        // When & Then
+        mockMvc.perform(post("/employees/")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("positionId", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_firstName"));
+
+        verify(employeeService, never()).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void shouldRejectCreateWithoutPosition() throws Exception {
+        // Given
+        Position position = new Position(1L, "Developer");
+        given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+
+        // When & Then
+        mockMvc.perform(post("/employees/")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "John")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com"))
+                .andExpect(status().isOk())
+                .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
+                .andExpect(model().attributeExists("error_for_positionId"));
+
+        verify(employeeService, never()).createEmployee(any(Employee.class));
+    }
+
+    @Test
+    public void shouldUpdateEmployeeWithNewPosition() throws Exception {
+        // Given
+        Position oldPosition = new Position(1L, "Developer");
+        Position newPosition = new Position(2L, "Manager");
+        Employee employee = new Employee("John", "Doe", "john@example.com", oldPosition);
+        employee.setId(1L);
+        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
+        given(this.positionService.getPositionById(2L)).willReturn(newPosition);
+
+        // When & Then
+        mockMvc.perform(post("/employees/update/1")
+                        .contentType(MediaType.APPLICATION_FORM_URLENCODED)
+                        .param("firstName", "Johnny")
+                        .param("lastName", "Doe")
+                        .param("email", "john@example.com")
+                        .param("positionId", "2"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/employees/"));
+
+        ArgumentCaptor<Employee> employeeCaptor = ArgumentCaptor.forClass(Employee.class);
+        verify(employeeService).updateEmployee(eq(1L), employeeCaptor.capture());
+        assertEquals("Johnny", employeeCaptor.getValue().getFirstName());
+        assertEquals(newPosition, employeeCaptor.getValue().getPosition());
     }
 
     @Test

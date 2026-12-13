@@ -48,7 +48,7 @@ public class EmployeeControllerValidationTest {
                         .param("firstName", "0123456789_0123456789_0123456789_0123456789")
                         .param("lastName", "LastName")
                         .param("email", "user@example.com")
-                        .param("position.id", "1"))
+                        .param("positionId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_firstName"));
@@ -71,7 +71,7 @@ public class EmployeeControllerValidationTest {
                         .param("firstName", "Jo")
                         .param("lastName", "Doe")
                         .param("email", "jo@example.com")
-                        .param("position.id", "1"))
+                        .param("positionId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_firstName"));

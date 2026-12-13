@@ -100,7 +100,7 @@ class EmployeeControllerUnitTest {
         verify(employeeService, times(1)).createEmployee(any(Employee.class));
     }
 
-    // Note: Validation tests use MockMvc (EmployeeControllerTest) because @Valid + BindingResult
+    // Note: Validation tests use MockMvc (EmployeeControllerValidationTest) because validation
     // only works through Spring MVC, not direct method calls
 
     @Test
