@@ -45,7 +45,7 @@
                             class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500"
                             required
                             autofocus
-                            value="${employee.firstName}"
+                            value="${dto.firstName!''}"
                         />
                         <#if error_for_firstName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_firstName}</p>
@@ -60,7 +60,7 @@
                             name="lastName"
                             class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500"
                             required
-                            value="${employee.lastName}"
+                            value="${dto.lastName!''}"
                         />
                         <#if error_for_lastName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_lastName}</p>
@@ -76,7 +76,7 @@
                             type="email"
                             class="w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-0 focus:ring-sky-500 focus:border-sky-500"
                             required
-                            value="${employee.email}"
+                            value="${dto.email!''}"
                         />
                         <#if error_for_email??>
                             <p class="text-red-600 text-xs mt-1">${error_for_email}</p>
@@ -88,7 +88,7 @@
                         <label for="position_id">Должность</label>
                         <select
                             id="position_id"
-                            name="position.id"
+                            name="positionId"
                             class="border border-gray-300 shadow-sm py-2 px-3 focus:ring-0 focus:ring-sky-500 focus:outline-none combo-btn"
                             style="width: 12em; padding-left: 1em; padding-right: 1em;"
                             required>

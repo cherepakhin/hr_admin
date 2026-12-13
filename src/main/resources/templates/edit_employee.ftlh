@@ -39,21 +39,21 @@
                     <input type="hidden" name="id" value="${employee.id}" />
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Имя</label>
-                        <input name="firstName" value="${employee.firstName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="firstName" value="${dto.firstName!employee.firstName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_firstName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_firstName}</p>
                         </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
-                        <input name="lastName" value="${employee.lastName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="lastName" value="${dto.lastName!employee.lastName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_lastName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_lastName}</p>
                         </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input name="email" value="${employee.email}" type="email" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="email" value="${dto.email!employee.email}" type="email" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_email??>
                             <p class="text-red-600 text-xs mt-1">${error_for_email}</p>
                         </#if>
@@ -63,7 +63,7 @@
                         <label class="block text-sm font-medium text-gray-700" for="position_select">Должность</label>
                         <select
                             id = "position_select"
-                            name="position.id"
+                            name="positionId"
                             class="mt-1 block w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-sky-500 focus:border-sky-500" required>
                             <#list positions as position>
                                 <option value="${position.id}" <#if position.id == employee.position.id>selected="selected"</#if>>

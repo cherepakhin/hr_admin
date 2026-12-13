@@ -84,6 +84,8 @@ public class EmployeeControllerValidationTest {
         // Given
         Position position = new Position(1L, "Developer");
         given(this.positionService.getAllPositions(any())).willReturn(List.of(position));
+        given(this.positionService.getPositionById(1L)).willReturn(position);
+        given(this.employeeService.getEmployeeById(1L)).willReturn(new Employee("John", "Doe", "john@example.com", position));
 
         // When & Then — validation fails, returns edit form with error
         mockMvc.perform(post("/employees/update/1")
@@ -91,7 +93,7 @@ public class EmployeeControllerValidationTest {
                         .param("firstName", "Jo")
                         .param("lastName", "Doe")
                         .param("email", "john@example.com")
-                        .param("position.id", "1"))
+                        .param("positionId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_firstName"));

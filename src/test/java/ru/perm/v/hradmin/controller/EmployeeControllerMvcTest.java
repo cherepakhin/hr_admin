@@ -1,5 +1,7 @@
 package ru.perm.v.hradmin.controller;
 
+import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.model.Employee;
@@ -73,7 +75,7 @@ public class EmployeeControllerMvcTest {
         mockMvc.perform(get("/employees/new"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
-                .andExpect(model().attributeExists("employee", "positions"));
+                .andExpect(model().attributeExists("dto", "positions"));
 
         verify(this.positionService, times(1)).getAllPositions(Sort.by("id"));
     }
@@ -184,6 +186,7 @@ public class EmployeeControllerMvcTest {
         // Given
         Position position = new Position(1L, "Developer");
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+        given(this.positionService.getPositionById(1L)).willReturn(position);
         given(this.employeeService.createEmployee(any(Employee.class))).willReturn(new Employee("John", "Doe", "john@example.com", position));
 
         // When & Then
@@ -192,7 +195,7 @@ public class EmployeeControllerMvcTest {
                         .param("firstName", "John")
                         .param("lastName", "Doe")
                         .param("email", "john@example.com")
-                        .param("position.id", "1"))
+                        .param("positionId", "1"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/"));
 
@@ -204,6 +207,7 @@ public class EmployeeControllerMvcTest {
         // Given
         Position position = new Position(1L, "Developer");
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
+        given(this.positionService.getPositionById(1L)).willReturn(position);
         given(this.employeeService.createEmployee(any(Employee.class)))
                 .willThrow(new EmployeeEmailAlreadyExistsException("Employee with email john@example.com already exists"));
 
@@ -213,7 +217,7 @@ public class EmployeeControllerMvcTest {
                         .param("firstName", "John")
                         .param("lastName", "Doe")
                         .param("email", "john@example.com")
-                        .param("position.id", "1"))
+                        .param("positionId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.CREATE_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_email"));

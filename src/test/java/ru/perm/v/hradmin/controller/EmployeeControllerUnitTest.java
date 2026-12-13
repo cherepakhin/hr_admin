@@ -12,6 +12,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.ui.Model;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Validator;
+import ru.perm.v.hradmin.dto.EmployeeCreateDTO;
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -84,13 +86,18 @@ class EmployeeControllerUnitTest {
 
     @Test
     void createEmployee_validEmployee_savesAndRedirects() {
-        Employee employee = employee();
-        when(employeeService.createEmployee(employee)).thenReturn(employee);
+        EmployeeCreateDTO dto = new EmployeeCreateDTO();
+        dto.setFirstName("John");
+        dto.setLastName("Doe");
+        dto.setEmail("john@example.com");
+        dto.setPositionId(1L);
+        when(positionService.getPositionById(1L)).thenReturn(position());
+        when(employeeService.createEmployee(any(Employee.class))).thenReturn(employee());
 
-        String view = controller.createEmployee(employee, model);
+        String view = controller.createEmployee(dto, model);
 
         assertEquals("redirect:/", view);
-        verify(employeeService, times(1)).createEmployee(employee);
+        verify(employeeService, times(1)).createEmployee(any(Employee.class));
     }
 
     // Note: Validation tests use MockMvc (EmployeeControllerTest) because @Valid + BindingResult
@@ -103,7 +110,7 @@ class EmployeeControllerUnitTest {
         String view = controller.showCreateForm(model);
 
         assertEquals(NamesView.CREATE_EMPLOYEE, view);
-        verify(model).addAttribute(eq("employee"), any(Employee.class));
+        verify(model).addAttribute(eq("dto"), any(EmployeeCreateDTO.class));
         verify(model).addAttribute(eq("positions"), any());
     }
 
@@ -134,16 +141,21 @@ class EmployeeControllerUnitTest {
 
     @Test
     void updateEmployee_setsIdAndSavesAndRedirects() {
-        Employee employee = employee();
-        employee.setId(1L);
+        EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
+        dto.setFirstName("John");
+        dto.setLastName("Doe");
+        dto.setEmail("john@example.com");
+        dto.setPositionId(1L);
+
+        when(employeeService.getEmployeeById(1L)).thenReturn(employee());
+        when(positionService.getPositionById(1L)).thenReturn(position());
         when(request.getContextPath()).thenReturn("/hradmin");
         when(request.getHeader("Referer")).thenReturn("http://localhost:8080/hradmin/employees/");
 
-        String view = controller.updateEmployee(1L, employee, model, request);
+        String view = controller.updateEmployee(1L, dto, model, request);
 
-        assertEquals(1L, employee.getId());
         assertEquals("redirect:/employees/", view);
-        verify(employeeService, times(1)).updateEmployee(eq(1L), eq(employee));
+        verify(employeeService, times(1)).updateEmployee(eq(1L), any(Employee.class));
     }
 
     @Test
