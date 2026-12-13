@@ -110,13 +110,9 @@ public class EmployeeControllerTest {
         given(this.employeeService.getEmployeeById(999L)).willThrow(new EmployeeNotFoundException("Employee not found with id=999"));
 
         // When & Then
-        try {
-            mockMvc.perform(get("/employees/edit/999"))
-                    .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/employees/"));
-        } catch (Exception e) {
-            fail(e.getMessage());
-        }
+        mockMvc.perform(get("/employees/edit/999"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/employees/"));
     }
 
     @Test
@@ -161,14 +157,10 @@ public class EmployeeControllerTest {
         doThrow(new EmployeeNotFoundException("Employee not found with id=" + id)).when(this.employeeService).deleteEmployee(id);
 
         // When & Then
-        try {
-            mockMvc.perform(get("/employees/")); // set current page for return
-            mockMvc.perform(get("/employees/delete/" + id))
-                    .andExpect(status().is3xxRedirection())
-                    .andExpect(redirectedUrl("/employees/"));
-        } catch (Exception e) {
-            fail(e.getMessage());
-        }
+        mockMvc.perform(get("/employees/")); // set current page for return
+        mockMvc.perform(get("/employees/delete/" + id))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/employees/"));
     }
 
     @Test

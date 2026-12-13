@@ -21,6 +21,8 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
+import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -71,7 +73,7 @@ public class PositionControllerTest {
 	@Test
 	public void notCreateDuplicatePosition() throws Exception {
 		String NAME_POSITION = "Developer";
-		doThrow(new IllegalArgumentException("Position with name " + NAME_POSITION + " already exists"))
+		doThrow(new PositionAlreadyExistsException("Position with name " + NAME_POSITION + " already exists"))
 				.when(positionService).createPosition(any(Position.class));
 
 		mockMvc.perform(post("/positions/")
@@ -97,27 +99,22 @@ public class PositionControllerTest {
 	public void return404WhenPositionNotFoundForEdit() {
 		Long POSITION_ID = 999L;
 		given(positionService.getPositionById(POSITION_ID))
-				.willThrow(new IllegalArgumentException("Invalid position ID: " + POSITION_ID));
+				.willThrow(new PositionNotFoundException("Invalid position ID: " + POSITION_ID));
 
-		Exception exception = null;
-		try {
-			mockMvc.perform(get("/positions/edit/" + POSITION_ID));
-		} catch (Exception e) {
-			exception = e;
-		}
-
-		assertNotNull(exception);
-		assertThat(exception.getMessage()).isEqualTo("Request processing failed: java.lang.IllegalArgumentException: Invalid position ID: " + POSITION_ID);
+		// When & Then — controller catches and redirects, no exception should propagate
+		mockMvc.perform(get("/positions/edit/" + POSITION_ID))
+				.andExpect(status().is3xxRedirection())
+				.andExpect(redirectedUrl("/positions/"));
 	}
 
 	@Test
 	public void shouldUpdate() throws Exception {
 		String NAME_POSITION = "Developer";
 		Long ID_POSITION = 1L;
-		// Service throws IllegalArgumentException for duplicate name
+		// Service throws PositionAlreadyExistsException for duplicate name
 		given(positionService.getPositionById(ID_POSITION)).willReturn(new Position(ID_POSITION, NAME_POSITION));
 		given(positionService.updatePosition(eq(ID_POSITION), any(Position.class)))
-				.willThrow(new IllegalArgumentException("Position with name " + NAME_POSITION + " already exists"));
+				.willThrow(new PositionAlreadyExistsException("Position with name " + NAME_POSITION + " already exists"));
 
 		mockMvc.perform(post("/positions/update/" + ID_POSITION)
 						.param("name", NAME_POSITION))
@@ -166,17 +163,9 @@ public class PositionControllerTest {
 		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 
-		Exception exception = null;
-		try {
-			mockMvc.perform(get("/positions/")
-							.param("direction", "invalid_direction"))
-					.andExpect(status().isBadRequest());
-		} catch (Exception e) {
-			exception = e;
-		}
-
-		assertNotNull(exception);
-		assertEquals("Request processing failed: jakarta.validation.ConstraintViolationException: listPositions.direction: Направление должно быть 'asc' или 'desc'", exception.getMessage());
+		mockMvc.perform(get("/positions/")
+						.param("direction", "invalid_direction"))
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
@@ -184,17 +173,9 @@ public class PositionControllerTest {
 		given(positionService.getAllPositions(any(Sort.class)))
 				.willReturn(List.of(new Position(1L, "Developer")));
 
-		Exception exception = null;
-		try {
-			mockMvc.perform(get("/positions/")
-							.param("sortField", "invalid_name")
-							.param("direction", "asc"))
-					.andExpect(status().isBadRequest());
-		} catch (Exception e) {
-			exception = e;
-		}
-
-		assertNotNull(exception);
-		assertEquals("Request processing failed: jakarta.validation.ConstraintViolationException: listPositions.sortField: Направление должно быть 'id' или 'name'", exception.getMessage());
+		mockMvc.perform(get("/positions/")
+						.param("sortField", "invalid_name")
+						.param("direction", "asc"))
+				.andExpect(status().isBadRequest());
 	}
 }
