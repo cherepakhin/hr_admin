@@ -180,13 +180,8 @@ public class EmployeeController {
             @RequestParam(required = false, defaultValue = "lastName") String sortField,
             @RequestParam(required = false, defaultValue = "asc") String direction
     ) {
-        log.info("showAllEmployees");
-        log.info("firstName: {}", firstName);
-        log.info("lastName: {}", lastName);
-        log.info("email: {}", email);
-        log.info("positionId: {}", positionId);
-        log.info("sortField: {}", sortField);
-        log.info("direction: {}", direction);
+        log.info("showAllEmployees page={} size={} firstName={} lastName={} email={} positionId={} sortField={} direction={}",
+                page, size, firstName, lastName, email, positionId, sortField, direction);
 
         List<Long> positions = positionService.getAllPositions(Sort.by("id")).stream()
                 .map(Position::getId)
@@ -200,7 +195,6 @@ public class EmployeeController {
         }
         Sort sort = SortUtils.by(direction, sortField);
         Pageable pageable = PageRequest.of(page, size, sort);
-        log.info(pageable.toString());
         Page<Employee> employeePage = employeeService.searchEmployees(
                 firstName, lastName, positions, email, pageable);
 
