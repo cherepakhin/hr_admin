@@ -109,7 +109,7 @@ public class EmployeeController {
             dto.setEmail(employee.getEmail());
             dto.setPositionId(employee.getPosition() != null ? employee.getPosition().getId() : null);
             log.info("/employees/edit/{id}", id);
-            model.addAttribute("employee", employee);
+            model.addAttribute("employeeId", id);
             model.addAttribute("dto", dto);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("prevPage", getRefererPath(request));
@@ -125,18 +125,9 @@ public class EmployeeController {
                                  Model model,
                                  HttpServletRequest request) {
         log.info("updateEmployee id={}", id);
-        Employee employee;
-        try {
-            employee = employeeService.getEmployeeById(id);
-        } catch (EmployeeNotFoundException e) {
-            return "redirect:" + getRefererPath(request);
-        }
         Map<String, String> errors = validateDTO(dto);
         if (!errors.isEmpty()) {
-            model.addAttribute("employee", employee);
-            model.addAttribute("dto", dto);
-            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", getRefererPath(request));
+            addEditFormAttributes(model, id, dto, request);
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
@@ -144,23 +135,16 @@ public class EmployeeController {
         try {
             position = positionService.getPositionById(dto.getPositionId());
         } catch (PositionNotFoundException e) {
-            model.addAttribute("employee", employee);
-            model.addAttribute("dto", dto);
-            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", getRefererPath(request));
+            addEditFormAttributes(model, id, dto, request);
             model.addAttribute("error_for_positionId", "Должность не найдена");
             return NamesView.EDIT_EMPLOYEE;
         }
-        EmployeeMapper.updateFromDTO(dto, employee, position);
         try {
-            employeeService.updateEmployee(id, employee);
+            employeeService.updateEmployee(id, dto, position);
         } catch (EmployeeNotFoundException e) {
             return "redirect:" + getRefererPath(request);
         } catch (EmployeeEmailAlreadyExistsException e) {
-            model.addAttribute("employee", employee);
-            model.addAttribute("dto", dto);
-            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", getRefererPath(request));
+            addEditFormAttributes(model, id, dto, request);
             model.addAttribute("error_for_email", e.getMessage());
             return NamesView.EDIT_EMPLOYEE;
         }
@@ -249,6 +233,13 @@ public class EmployeeController {
         model.addAttribute("direction", direction);
 
         return NamesView.SHOW_EMPLOYEES;
+    }
+
+    private void addEditFormAttributes(Model model, Long id, EmployeeUpdateDTO dto, HttpServletRequest request) {
+        model.addAttribute("employeeId", id);
+        model.addAttribute("dto", dto);
+        model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
+        model.addAttribute("prevPage", getRefererPath(request));
     }
 
     private Map<String, String> validateDTO(EmployeeCreateDTO dto) {

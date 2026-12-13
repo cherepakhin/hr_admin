@@ -126,7 +126,7 @@ class EmployeeControllerUnitTest {
         String view = controller.showEditForm(1L, model, request);
 
         assertEquals(NamesView.EDIT_EMPLOYEE, view);
-        verify(model).addAttribute("employee", employee);
+        verify(model).addAttribute("employeeId", 1L);
         verify(model).addAttribute("positions", List.of(position()));
     }
 
@@ -140,22 +140,22 @@ class EmployeeControllerUnitTest {
     }
 
     @Test
-    void updateEmployee_setsIdAndSavesAndRedirects() {
+    void updateEmployee_validDto_savesAndRedirects() {
         EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
         dto.setFirstName("John");
         dto.setLastName("Doe");
         dto.setEmail("john@example.com");
         dto.setPositionId(1L);
 
-        when(employeeService.getEmployeeById(1L)).thenReturn(employee());
-        when(positionService.getPositionById(1L)).thenReturn(position());
+        Position position = position();
+        when(positionService.getPositionById(1L)).thenReturn(position);
         when(request.getContextPath()).thenReturn("/hradmin");
         when(request.getHeader("Referer")).thenReturn("http://localhost:8080/hradmin/employees/");
 
         String view = controller.updateEmployee(1L, dto, model, request);
 
         assertEquals("redirect:/employees/", view);
-        verify(employeeService, times(1)).updateEmployee(eq(1L), any(Employee.class));
+        verify(employeeService, times(1)).updateEmployee(1L, dto, position);
     }
 
     @Test

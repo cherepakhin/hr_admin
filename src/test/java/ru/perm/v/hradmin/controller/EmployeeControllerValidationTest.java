@@ -4,12 +4,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -17,7 +14,6 @@ import ru.perm.v.hradmin.service.PositionService;
 
 import java.util.List;
 
-import static java.util.Arrays.asList;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -57,13 +53,6 @@ public class EmployeeControllerValidationTest {
     @Test
     public void shouldReturnCreateFormWithErrorWhenFirstNameTooShort() throws Exception {
         Position position1 = new Position(1L, "Position1");
-        Employee emp1 = new Employee("John", "Doe", "john.doe@example.com", position1);
-        emp1.setId(1L);
-
-        List<Employee> employees = asList(emp1);
-        Page<Employee> employeePage = new PageImpl<>(employees, PageRequest.of(0, 10), 1);
-
-        given(this.employeeService.getAllEmployees(any(Pageable.class))).willReturn(employeePage);
         given(this.positionService.getAllPositions(any())).willReturn(List.of(position1));
 
         mockMvc.perform(post("/employees/")
@@ -83,10 +72,7 @@ public class EmployeeControllerValidationTest {
     public void shouldNotUpdateEmployeeWithShortFirstName() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
-        Employee employee = new Employee("John", "Doe", "john@example.com", position);
-        employee.setId(1L);
         given(this.positionService.getAllPositions(any())).willReturn(List.of(position));
-        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
 
         // When & Then — validation fails, returns edit form with error
         mockMvc.perform(post("/employees/update/1")
@@ -99,6 +85,6 @@ public class EmployeeControllerValidationTest {
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
                 .andExpect(model().attributeExists("error_for_firstName"));
 
-        verify(employeeService, never()).updateEmployee(any(Long.class), any(Employee.class));
+        verify(employeeService, never()).updateEmployee(any(Long.class), any(EmployeeUpdateDTO.class), any(Position.class));
     }
 }

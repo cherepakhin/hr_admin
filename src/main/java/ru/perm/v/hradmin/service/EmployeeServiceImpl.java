@@ -1,6 +1,9 @@
 package ru.perm.v.hradmin.service;
 
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
+import ru.perm.v.hradmin.mapper.EmployeeMapper;
 import ru.perm.v.hradmin.model.Employee;
+import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
@@ -52,19 +55,19 @@ public class EmployeeServiceImpl implements EmployeeService {
     }
 
     @Override
-    public Employee updateEmployee(Long id, Employee employee) {
+    public Employee updateEmployee(Long id, EmployeeUpdateDTO dto, Position position) {
         log.info("updateEmployee id={}", id);
         Employee existing = employeeRepository.findById(id)
                 .orElseThrow(() -> new EmployeeNotFoundException("Employee not found with id=" + id));
-        if (employee.getEmail() != null
-                && !employee.getEmail().equals(existing.getEmail())
-                && employeeRepository.existsByEmail(employee.getEmail())) {
-            log.warn("Employee with email '{}' already exists", employee.getEmail());
+        if (dto.getEmail() != null
+                && !dto.getEmail().equals(existing.getEmail())
+                && employeeRepository.existsByEmail(dto.getEmail())) {
+            log.warn("Employee with email '{}' already exists", dto.getEmail());
             throw new EmployeeEmailAlreadyExistsException(
-                    "Employee with email " + employee.getEmail() + " already exists");
+                    "Employee with email " + dto.getEmail() + " already exists");
         }
-        employee.setId(id);
-        return employeeRepository.save(employee);
+        EmployeeMapper.updateFromDTO(dto, existing, position);
+        return employeeRepository.save(existing);
     }
 
     @Override

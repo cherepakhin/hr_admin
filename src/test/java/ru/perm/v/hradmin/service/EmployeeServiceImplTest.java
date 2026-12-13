@@ -5,6 +5,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
@@ -32,15 +33,23 @@ class EmployeeServiceImplTest {
         return new Position(1L, "Developer");
     }
 
+    private EmployeeUpdateDTO dto(String firstName, String email) {
+        EmployeeUpdateDTO dto = new EmployeeUpdateDTO();
+        dto.setFirstName(firstName);
+        dto.setLastName("Doe");
+        dto.setEmail(email);
+        dto.setPositionId(1L);
+        return dto;
+    }
+
     @Test
     void updateEmployeeWhenEmailBelongsToAnotherEmployeeThrows() {
         Employee existing = new Employee(1L, "John", "Doe", "old@example.com", position());
-        Employee updated = new Employee(1L, "John", "Doe", "taken@example.com", position());
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(employeeRepository.existsByEmail("taken@example.com")).thenReturn(true);
 
         assertThrows(EmployeeEmailAlreadyExistsException.class,
-                () -> employeeService.updateEmployee(1L, updated));
+                () -> employeeService.updateEmployee(1L, dto("John", "taken@example.com"), position()));
 
         verify(employeeRepository, never()).save(any(Employee.class));
     }
@@ -48,28 +57,27 @@ class EmployeeServiceImplTest {
     @Test
     void updateEmployeeWhenEmailChangedToFreeEmailSaves() {
         Employee existing = new Employee(1L, "John", "Doe", "old@example.com", position());
-        Employee updated = new Employee(1L, "John", "Doe", "new@example.com", position());
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing));
         when(employeeRepository.existsByEmail("new@example.com")).thenReturn(false);
-        when(employeeRepository.save(updated)).thenReturn(updated);
+        when(employeeRepository.save(existing)).thenReturn(existing);
 
-        Employee result = employeeService.updateEmployee(1L, updated);
+        Employee result = employeeService.updateEmployee(1L, dto("Johnny", "new@example.com"), position());
 
-        assertEquals(updated, result);
-        verify(employeeRepository).save(updated);
+        assertEquals("Johnny", result.getFirstName());
+        assertEquals("new@example.com", result.getEmail());
+        verify(employeeRepository).save(existing);
     }
 
     @Test
     void updateEmployeeWhenEmailUnchangedSavesWithoutDuplicateCheck() {
         Employee existing = new Employee(1L, "John", "Doe", "same@example.com", position());
-        Employee updated = new Employee(1L, "John", "Doe", "same@example.com", position());
         when(employeeRepository.findById(1L)).thenReturn(Optional.of(existing));
-        when(employeeRepository.save(updated)).thenReturn(updated);
+        when(employeeRepository.save(existing)).thenReturn(existing);
 
-        Employee result = employeeService.updateEmployee(1L, updated);
+        Employee result = employeeService.updateEmployee(1L, dto("John", "same@example.com"), position());
 
-        assertEquals(updated, result);
+        assertEquals("same@example.com", result.getEmail());
         verify(employeeRepository, never()).existsByEmail(any());
-        verify(employeeRepository).save(updated);
+        verify(employeeRepository).save(existing);
     }
 }

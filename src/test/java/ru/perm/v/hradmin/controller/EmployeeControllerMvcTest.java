@@ -1,5 +1,6 @@
 package ru.perm.v.hradmin.controller;
 
+import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.PositionNotFoundException;
@@ -96,8 +97,8 @@ public class EmployeeControllerMvcTest {
         mockMvc.perform(get("/employees/edit/1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
-                .andExpect(model().attributeExists("employee", "positions"))
-                .andExpect(model().attribute("employee", employee));
+                .andExpect(model().attributeExists("dto", "employeeId", "positions"))
+                .andExpect(model().attribute("employeeId", 1L));
 
         verify(this.positionService, times(1)).getAllPositions(Sort.by("id"));
         verify(this.employeeService, times(1)).getEmployeeById(1L);
@@ -230,9 +231,6 @@ public class EmployeeControllerMvcTest {
     public void shouldShowPositionErrorWhenPositionNotFoundOnUpdate() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
-        Employee employee = new Employee("John", "Doe", "john@example.com", position);
-        employee.setId(1L);
-        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
         given(this.positionService.getPositionById(999L))
                 .willThrow(new PositionNotFoundException("Invalid position ID: 999"));
@@ -246,9 +244,9 @@ public class EmployeeControllerMvcTest {
                         .param("positionId", "999"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
-                .andExpect(model().attributeExists("employee", "error_for_positionId"));
+                .andExpect(model().attributeExists("employeeId", "error_for_positionId"));
 
-        verify(employeeService, never()).updateEmployee(anyLong(), any(Employee.class));
+        verify(employeeService, never()).updateEmployee(anyLong(), any(EmployeeUpdateDTO.class), any(Position.class));
     }
 
     @Test
@@ -292,11 +290,7 @@ public class EmployeeControllerMvcTest {
     @Test
     public void shouldUpdateEmployeeWithNewPosition() throws Exception {
         // Given
-        Position oldPosition = new Position(1L, "Developer");
         Position newPosition = new Position(2L, "Manager");
-        Employee employee = new Employee("John", "Doe", "john@example.com", oldPosition);
-        employee.setId(1L);
-        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
         given(this.positionService.getPositionById(2L)).willReturn(newPosition);
 
         // When & Then
@@ -309,22 +303,19 @@ public class EmployeeControllerMvcTest {
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/employees/"));
 
-        ArgumentCaptor<Employee> employeeCaptor = ArgumentCaptor.forClass(Employee.class);
-        verify(employeeService).updateEmployee(eq(1L), employeeCaptor.capture());
-        assertEquals("Johnny", employeeCaptor.getValue().getFirstName());
-        assertEquals(newPosition, employeeCaptor.getValue().getPosition());
+        ArgumentCaptor<EmployeeUpdateDTO> dtoCaptor = ArgumentCaptor.forClass(EmployeeUpdateDTO.class);
+        verify(employeeService).updateEmployee(eq(1L), dtoCaptor.capture(), eq(newPosition));
+        assertEquals("Johnny", dtoCaptor.getValue().getFirstName());
+        assertEquals(2L, dtoCaptor.getValue().getPositionId());
     }
 
     @Test
     public void shouldShowEmailErrorWhenUpdatingToExistingEmail() throws Exception {
         // Given
         Position position = new Position(1L, "Developer");
-        Employee employee = new Employee("John", "Doe", "john@example.com", position);
-        employee.setId(1L);
-        given(this.employeeService.getEmployeeById(1L)).willReturn(employee);
         given(this.positionService.getPositionById(1L)).willReturn(position);
         given(this.positionService.getAllPositions(Sort.by("id"))).willReturn(List.of(position));
-        given(this.employeeService.updateEmployee(eq(1L), any(Employee.class)))
+        given(this.employeeService.updateEmployee(eq(1L), any(EmployeeUpdateDTO.class), eq(position)))
                 .willThrow(new EmployeeEmailAlreadyExistsException(
                         "Employee with email taken@example.com already exists"));
 
@@ -337,7 +328,7 @@ public class EmployeeControllerMvcTest {
                         .param("positionId", "1"))
                 .andExpect(status().isOk())
                 .andExpect(view().name(NamesView.EDIT_EMPLOYEE))
-                .andExpect(model().attributeExists("employee", "error_for_email"));
+                .andExpect(model().attributeExists("employeeId", "error_for_email"));
     }
 
     @Test

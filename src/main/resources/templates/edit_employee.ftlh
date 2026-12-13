@@ -35,25 +35,24 @@
         </div>
         <div class="w-full mx-0 bg-white shadow-xl border border-gray-100 all-employees px-0">
             <div class="p-0 overflow-x-auto mobile-form-bottom"> <!-- old variant p-6 -->
-                <form action="${springMacroRequestContext.contextPath}/employees/update/${employee.id}" method="post" class="p-6 space-y-3 pt-0">
-                    <input type="hidden" name="id" value="${employee.id}" />
+                <form action="${springMacroRequestContext.contextPath}/employees/update/${employeeId}" method="post" class="p-6 space-y-3 pt-0">
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Имя</label>
-                        <input name="firstName" value="${dto.firstName!employee.firstName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="firstName" value="${dto.firstName!''}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_firstName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_firstName}</p>
                         </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Фамилия</label>
-                        <input name="lastName" value="${dto.lastName!employee.lastName}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="lastName" value="${dto.lastName!''}" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_lastName??>
                             <p class="text-red-600 text-xs mt-1">${error_for_lastName}</p>
                         </#if>
                     </div>
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                        <input name="email" value="${dto.email!employee.email}" type="email" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
+                        <input name="email" value="${dto.email!''}" type="email" class="w-full px-4 py-3 border border-gray-300 focus:ring-0 focus:ring-sky-500" required />
                         <#if error_for_email??>
                             <p class="text-red-600 text-xs mt-1">${error_for_email}</p>
                         </#if>
