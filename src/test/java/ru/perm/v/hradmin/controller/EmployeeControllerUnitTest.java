@@ -10,6 +10,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.ui.Model;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Validator;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.model.Employee;
@@ -41,6 +42,9 @@ class EmployeeControllerUnitTest {
 
     @Mock
     private Validator validator;
+
+    @Mock
+    private HttpServletRequest request;
 
     @Mock
     private Model model;
@@ -109,8 +113,10 @@ class EmployeeControllerUnitTest {
         employee.setId(1L);
         when(employeeService.getEmployeeById(1L)).thenReturn(employee);
         when(positionService.getAllPositions(Sort.by("id"))).thenReturn(List.of(position()));
+        when(request.getContextPath()).thenReturn("/hradmin");
+        when(request.getHeader("Referer")).thenReturn("http://localhost:8080/hradmin/employees/");
 
-        String view = controller.showEditForm(1L, model, null);
+        String view = controller.showEditForm(1L, model, request);
 
         assertEquals(NamesView.EDIT_EMPLOYEE, view);
         verify(model).addAttribute("employee", employee);
@@ -121,7 +127,7 @@ class EmployeeControllerUnitTest {
     void showEditForm_missingEmployee_redirects() {
         when(employeeService.getEmployeeById(999L)).thenThrow(new EmployeeNotFoundException("Employee not found with id=999"));
 
-        String view = controller.showEditForm(999L, model, null);
+        String view = controller.showEditForm(999L, model, request);
 
         assertEquals("redirect:/employees/", view);
     }
@@ -130,8 +136,10 @@ class EmployeeControllerUnitTest {
     void updateEmployee_setsIdAndSavesAndRedirects() {
         Employee employee = employee();
         employee.setId(1L);
+        when(request.getContextPath()).thenReturn("/hradmin");
+        when(request.getHeader("Referer")).thenReturn("http://localhost:8080/hradmin/employees/");
 
-        String view = controller.updateEmployee(1L, employee, model, null);
+        String view = controller.updateEmployee(1L, employee, model, request);
 
         assertEquals(1L, employee.getId());
         assertEquals("redirect:/employees/", view);
@@ -141,8 +149,10 @@ class EmployeeControllerUnitTest {
     @Test
     void deleteEmployee_existingEmployee_deletesAndRedirects() {
         doNothing().when(employeeService).deleteEmployee(1L);
+        when(request.getContextPath()).thenReturn("/hradmin");
+        when(request.getHeader("Referer")).thenReturn("http://localhost:8080/hradmin/employees/");
 
-        String view = controller.deleteEmployee(1L, null);
+        String view = controller.deleteEmployee(1L, request);
 
         assertEquals("redirect:/employees/", view);
         verify(employeeService, times(1)).deleteEmployee(1L);
@@ -152,7 +162,7 @@ class EmployeeControllerUnitTest {
     void deleteEmployee_missingEmployee_redirects() {
         doThrow(new EmployeeNotFoundException("Employee not found with id=999")).when(employeeService).deleteEmployee(999L);
 
-        String view = controller.deleteEmployee(999L, null);
+        String view = controller.deleteEmployee(999L, request);
 
         assertEquals("redirect:/employees/", view);
     }

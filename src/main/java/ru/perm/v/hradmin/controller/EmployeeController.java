@@ -11,6 +11,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import jakarta.servlet.http.HttpServletRequest;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -87,14 +88,14 @@ public class EmployeeController {
 
     @GetMapping("/edit/{id}")
     public String showEditForm(@org.springframework.web.bind.annotation.PathVariable("id") Long id, Model model,
-                               @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
+                               HttpServletRequest request) {
         log.info("showEditForm");
         try {
             Employee employee = employeeService.getEmployeeById(id);
             log.info("/employees/edit/{id}", id);
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", getRefererPath(referer));
+            model.addAttribute("prevPage", getRefererPath(request));
             return NamesView.EDIT_EMPLOYEE;
         } catch (EmployeeNotFoundException e) {
             return "redirect:/employees/";
@@ -105,36 +106,36 @@ public class EmployeeController {
     public String updateEmployee(@org.springframework.web.bind.annotation.PathVariable("id") Long id,
                                  @ModelAttribute Employee employee,
                                  Model model,
-                                 @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
+                                 HttpServletRequest request) {
         log.info("updateEmployee id={}", id);
         Map<String, String> errors = validateEmployee(employee);
         if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", getRefererPath(referer));
+            model.addAttribute("prevPage", getRefererPath(request));
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
         try {
             employeeService.updateEmployee(id, employee);
         } catch (EmployeeNotFoundException e) {
-            return "redirect:" + getRefererPath(referer);
+            return "redirect:" + getRefererPath(request);
         }
         log.info("/employees/update/");
-        return "redirect:" + getRefererPath(referer);
+        return "redirect:" + getRefererPath(request);
     }
 
     @GetMapping("/delete/{id}")
     public String deleteEmployee(@org.springframework.web.bind.annotation.PathVariable Long id,
-                                 @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
+                                 HttpServletRequest request) {
         log.info("deleteEmployee");
         try {
             employeeService.deleteEmployee(id);
         } catch (EmployeeNotFoundException e) {
-            return "redirect:" + getRefererPath(referer);
+            return "redirect:" + getRefererPath(request);
         }
         log.info("/employees/delete/{}", id);
-        return "redirect:" + getRefererPath(referer);
+        return "redirect:" + getRefererPath(request);
     }
 
     protected void refreshEmployees(Model model, int page, int size, String sortField, String direction) {
@@ -221,17 +222,22 @@ public class EmployeeController {
         );
     }
 
-    private String getRefererPath(String referer) {
+    private String getRefererPath(HttpServletRequest request) {
+        String referer = request.getHeader("Referer");
         if (referer == null || referer.isBlank()) {
             return "/employees/";
         }
         try {
             URI uri = URI.create(referer);
-            String path = uri.getPath();
-            if (path == null || path.isBlank()) {
+            String fullPath = uri.getPath();
+            String contextPath = request.getContextPath();
+            if (contextPath != null && !contextPath.isBlank() && fullPath.startsWith(contextPath)) {
+                fullPath = fullPath.substring(contextPath.length());
+            }
+            if (fullPath == null || fullPath.isBlank()) {
                 return "/employees/";
             }
-            return path;
+            return fullPath;
         } catch (Exception e) {
             return "/employees/";
         }
