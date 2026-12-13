@@ -12,6 +12,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -90,7 +91,8 @@ public class EmployeeController {
     }
 
     @GetMapping("/edit/{id}")
-    public String showEditForm(@org.springframework.web.bind.annotation.PathVariable("id") Long id, Model model) {
+    public String showEditForm(@org.springframework.web.bind.annotation.PathVariable("id") Long id, Model model,
+                               @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
         log.info("showEditForm");
         try {
             Employee employee = employeeService.getEmployeeById(id);
@@ -98,7 +100,7 @@ public class EmployeeController {
             log.info("Edit employee = {}", employee);
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", "/");
+            model.addAttribute("prevPage", getRefererPath(referer));
             return NamesView.EDIT_EMPLOYEE;
         } catch (EmployeeNotFoundException e) {
             return "redirect:/employees/";
@@ -108,36 +110,38 @@ public class EmployeeController {
     @PostMapping("/update/{id}")
     public String updateEmployee(@org.springframework.web.bind.annotation.PathVariable("id") Long id,
                                  @ModelAttribute Employee employee,
-                                 Model model) {
+                                 Model model,
+                                 @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
         log.info("updateEmployee");
         log.info("Update employee = {}", employee);
         Map<String, String> errors = validateEmployee(employee);
         if (!errors.isEmpty()) {
             model.addAttribute("employee", employee);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
-            model.addAttribute("prevPage", "/");
+            model.addAttribute("prevPage", getRefererPath(referer));
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
         try {
             employeeService.updateEmployee(id, employee);
         } catch (EmployeeNotFoundException e) {
-            return "redirect:/employees/";
+            return "redirect:" + getRefererPath(referer);
         }
         log.info("/employees/update/");
-        return "redirect:/employees/";
+        return "redirect:" + getRefererPath(referer);
     }
 
     @GetMapping("/delete/{id}")
-    public String deleteEmployee(@org.springframework.web.bind.annotation.PathVariable Long id) {
+    public String deleteEmployee(@org.springframework.web.bind.annotation.PathVariable Long id,
+                                 @org.springframework.web.bind.annotation.RequestHeader(value = "Referer", required = false) String referer) {
         log.info("deleteEmployee");
         try {
             employeeService.deleteEmployee(id);
         } catch (EmployeeNotFoundException e) {
-            return "redirect:/employees/";
+            return "redirect:" + getRefererPath(referer);
         }
         log.info("/employees/delete/{}", id);
-        return "redirect:/employees/";
+        return "redirect:" + getRefererPath(referer);
     }
 
     protected void refreshEmployees(Model model, int page, int size, String sortField, String direction) {
@@ -228,5 +232,18 @@ public class EmployeeController {
                         (existing, replacement) -> existing
                 )
         );
+    }
+
+    private String getRefererPath(String referer) {
+        if (referer == null || referer.isBlank()) {
+            return "/employees/";
+        }
+        try {
+            return ServletUriComponentsBuilder.fromCurrentContextPath()
+                    .path(referer.substring(referer.indexOf('/', 9)))
+                    .build().toUriString();
+        } catch (Exception e) {
+            return "/employees/";
+        }
     }
 }
