@@ -5,6 +5,8 @@ import ru.perm.v.hradmin.dto.EmployeeUpdateDTO;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 
+import java.util.Objects;
+
 public class EmployeeMapper {
 
     private EmployeeMapper() {
@@ -12,9 +14,8 @@ public class EmployeeMapper {
     }
 
     public static Employee toCreateEmployee(EmployeeCreateDTO dto, Position position) {
-        if (dto == null || position == null) {
-            return null;
-        }
+        Objects.requireNonNull(dto, "dto must not be null");
+        Objects.requireNonNull(position, "position must not be null");
         Employee employee = new Employee();
         employee.setFirstName(dto.getFirstName());
         employee.setLastName(dto.getLastName());
@@ -24,9 +25,9 @@ public class EmployeeMapper {
     }
 
     public static void updateFromDTO(EmployeeUpdateDTO dto, Employee employee, Position position) {
-        if (dto == null || employee == null || position == null) {
-            return;
-        }
+        Objects.requireNonNull(dto, "dto must not be null");
+        Objects.requireNonNull(employee, "employee must not be null");
+        Objects.requireNonNull(position, "position must not be null");
         employee.setFirstName(dto.getFirstName());
         employee.setLastName(dto.getLastName());
         employee.setEmail(dto.getEmail());

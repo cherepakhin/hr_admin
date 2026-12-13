@@ -93,7 +93,7 @@
                             style="width: 12em; padding-left: 1em; padding-right: 1em;"
                             required>
                             <#list positions as pos>
-                                <option value="${pos.id}">${pos.name}</option>
+                                <option value="${pos.id}" <#if dto.positionId?? && pos.id == dto.positionId>selected="selected"</#if>>${pos.name}</option>
                             </#list>
                         </select>
                         <#if error_for_positionId??>

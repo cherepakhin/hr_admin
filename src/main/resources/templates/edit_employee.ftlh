@@ -66,7 +66,7 @@
                             name="positionId"
                             class="mt-1 block w-full border border-gray-300 shadow-sm py-2 px-3 focus:outline-none focus:ring-sky-500 focus:border-sky-500" required>
                             <#list positions as position>
-                                <option value="${position.id}" <#if position.id == employee.position.id>selected="selected"</#if>>
+                                <option value="${position.id}" <#if dto.positionId?? && position.id == dto.positionId>selected="selected"</#if>>
                                   ${position.name}
                                 </option>
                             </#list>
