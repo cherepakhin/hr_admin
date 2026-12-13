@@ -96,6 +96,9 @@
                                 <option value="${pos.id}">${pos.name}</option>
                             </#list>
                         </select>
+                        <#if error_for_positionId??>
+                            <p class="text-red-600 text-xs mt-1">${error_for_positionId}</p>
+                        </#if>
                     </div>
 
                     <!-- Submit -->

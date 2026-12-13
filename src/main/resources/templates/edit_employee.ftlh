@@ -71,6 +71,9 @@
                                 </option>
                             </#list>
                         </select>
+                        <#if error_for_positionId??>
+                            <p class="text-red-600 text-xs mt-1">${error_for_positionId}</p>
+                        </#if>
                     </div>
                     <div class="flex gap-3 pt-2">
                         <button type="submit" class="btn-dark-blue w-full py-3 px-4 font-medium  hover:bg-sky-50 hover:text-sky-900 border-transparent hover:border-sky-900">Обновить</button>

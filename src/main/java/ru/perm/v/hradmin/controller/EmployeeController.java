@@ -21,6 +21,7 @@ import ru.perm.v.hradmin.service.EmployeeService;
 import ru.perm.v.hradmin.service.PositionService;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
 
 import java.net.URI;
 import java.util.Collections;
@@ -82,7 +83,7 @@ public class EmployeeController {
             Position position = positionService.getPositionById(dto.getPositionId());
             Employee employee = EmployeeMapper.toCreateEmployee(dto, position);
             employeeService.createEmployee(employee);
-        } catch (EmployeeNotFoundException e) {
+        } catch (PositionNotFoundException e) {
             model.addAttribute("dto", dto);
             model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
             model.addAttribute("error_for_positionId", "Должность не найдена");
@@ -139,9 +140,19 @@ public class EmployeeController {
             errors.forEach((field, msg) -> model.addAttribute("error_for_" + field, msg));
             return NamesView.EDIT_EMPLOYEE;
         }
+        Position position;
         try {
-            Position position = positionService.getPositionById(dto.getPositionId());
-            EmployeeMapper.updateFromDTO(dto, employee, position);
+            position = positionService.getPositionById(dto.getPositionId());
+        } catch (PositionNotFoundException e) {
+            model.addAttribute("employee", employee);
+            model.addAttribute("dto", dto);
+            model.addAttribute("positions", positionService.getAllPositions(Sort.by("id")));
+            model.addAttribute("prevPage", getRefererPath(request));
+            model.addAttribute("error_for_positionId", "Должность не найдена");
+            return NamesView.EDIT_EMPLOYEE;
+        }
+        EmployeeMapper.updateFromDTO(dto, employee, position);
+        try {
             employeeService.updateEmployee(id, employee);
         } catch (EmployeeNotFoundException e) {
             return "redirect:" + getRefererPath(request);
