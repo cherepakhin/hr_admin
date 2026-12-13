@@ -11,7 +11,6 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.service.EmployeeService;
@@ -19,6 +18,7 @@ import ru.perm.v.hradmin.service.PositionService;
 import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
 
+import java.net.URI;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -226,9 +226,12 @@ public class EmployeeController {
             return "/employees/";
         }
         try {
-            return ServletUriComponentsBuilder.fromCurrentContextPath()
-                    .path(referer.substring(referer.indexOf('/', 9)))
-                    .build().toUriString();
+            URI uri = URI.create(referer);
+            String path = uri.getPath();
+            if (path == null || path.isBlank()) {
+                return "/employees/";
+            }
+            return path;
         } catch (Exception e) {
             return "/employees/";
         }
