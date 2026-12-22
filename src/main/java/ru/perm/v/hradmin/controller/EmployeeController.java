@@ -51,7 +51,7 @@ public class EmployeeController {
                                 @RequestParam(required = false, defaultValue = "0") int page,
                                 @RequestParam(required = false, defaultValue = "10") int size,
                                 @RequestParam(required = false, defaultValue = "id") String sortField,
-                                @RequestParam(required = false, defaultValue = "asc") String direction
+                                @RequestParam(required = false, defaultValue = "asc") Direction direction
     ) {
         log.info("listEmployees. page: {}, sortField: {}, direction: {}", page, sortField, direction);
         this.refreshEmployees(model, page, size, sortField, direction);
@@ -164,7 +164,7 @@ public class EmployeeController {
         return "redirect:" + getRefererPath(request);
     }
 
-    protected void refreshEmployees(Model model, int page, int size, String sortField, String direction) {
+    protected void refreshEmployees(Model model, int page, int size, String sortField, Direction direction) {
         if (sortField.isEmpty()) {
             sortField = defaultSortField;
         }
@@ -174,7 +174,7 @@ public class EmployeeController {
         Page<Employee> employeePage = employeeService.getAllEmployees(pageable);
         model.addAttribute("employees", employeePage.getContent());
         model.addAttribute("sortField", sortField);
-        model.addAttribute("direction", "desc".equals(direction) ? "desc" : "asc");
+        model.addAttribute("direction", direction);
         model.addAttribute("currentPage", employeePage.getNumber());
         model.addAttribute("totalPages", employeePage.getTotalPages());
         model.addAttribute("totalElements", employeePage.getTotalElements());
@@ -198,7 +198,7 @@ public class EmployeeController {
             @RequestParam(required = false, defaultValue = "-1") Long positionId,
             @RequestParam(required = false, defaultValue = "table") String displayMode,
             @RequestParam(required = false, defaultValue = "lastName") String sortField,
-            @RequestParam(required = false, defaultValue = "asc") String direction
+            @RequestParam(required = false, defaultValue = "asc") Direction direction
     ) {
         log.info("showAllEmployees page={} size={} hasFirstName={} hasLastName={} hasEmail={} positionId={} sortField={} direction={}",
                 page, size, firstName != null && !firstName.isBlank(), lastName != null && !lastName.isBlank(),

@@ -8,8 +8,8 @@ public final class SortUtils {
         throw new UnsupportedOperationException("This class should never be instantiated");
     }
 
-    public static Sort by(String direction, String field) {
-        if ("desc".equalsIgnoreCase(direction)) {
+    public static Sort by(Direction direction, String field) {
+        if (direction == Direction.DESC) {
             return Sort.by(field).descending();
         }
         return Sort.by(field).ascending();

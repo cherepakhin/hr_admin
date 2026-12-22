@@ -54,10 +54,10 @@
                     <thead class="uppercase border-t border-gray-100 bg-gray-50">
                         <!-- Name -->
                         <th class="px-6 py-4 cursor-pointer group font-medium font-black"
-                            onclick="window.location.href='?sortField=name&direction=${(sortField == 'name' && direction == 'asc')?string('desc','asc')}'"
+                            onclick="window.location.href='?sortField=name&direction=${(sortField == 'name' && direction?lower_case == "asc")?string('desc','asc')}'"
                         >Должность<span>
-                                    <#if direction == "asc">↓</#if>
-                                    <#if direction == "desc">↑</#if>
+                                    <#if direction?lower_case == "asc">↓</#if>
+                                    <#if direction?lower_case == "desc">↑</#if>
                                     </span>
                         </th>
                         <!-- Actions -->

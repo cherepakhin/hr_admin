@@ -44,14 +44,14 @@ public class EmployeeControllerRefreshTest {
 
 		Model model = mock(Model.class);
 
-		employeeController.listEmployees(model, 0, 10, "id", "asc");
+		employeeController.listEmployees(model, 0, 10, "id", Direction.ASC);
 
 		verify(model).addAttribute(eq("employees"), eq(Arrays.asList(emp1, emp2)));
 		verify(model).addAttribute(eq("sortField"), eq("id"));
 		verify(model).addAttribute(eq("currentPage"), eq(0));
 		verify(model).addAttribute(eq("totalPages"), eq(1));
 		verify(model).addAttribute(eq("totalElements"), eq(2L));
-		verify(model).addAttribute(eq("direction"), eq("asc"));
+		verify(model).addAttribute(eq("direction"), eq(Direction.ASC));
 	}
 
 	@Test
@@ -68,11 +68,11 @@ public class EmployeeControllerRefreshTest {
 		Model model = mock(Model.class);
 
 		// When
-		employeeController.listEmployees(model, 0, 10, "lastName", "desc");
+		employeeController.listEmployees(model, 0, 10, "lastName", Direction.DESC);
 
 		// Then
 		verify(model).addAttribute(eq("sortField"), eq("lastName"));
-		verify(model).addAttribute(eq("direction"), eq("desc"));
+		verify(model).addAttribute(eq("direction"), eq(Direction.DESC));
 		verify(model).addAttribute(eq("employees"), eq(List.of(employee1)));
 	}
 
@@ -90,10 +90,10 @@ public class EmployeeControllerRefreshTest {
 		Model model = mock(Model.class);
 
 		// When пустые параметры
-		employeeController.listEmployees(model, 0, 10, "", "");
+		employeeController.listEmployees(model, 0, 10, "", Direction.ASC);
 
 		// должно быть значение по умолчанию
 		verify(model).addAttribute(eq("sortField"), eq("id"));
-		verify(model).addAttribute(eq("direction"), eq("asc"));
+		verify(model).addAttribute(eq("direction"), eq(Direction.ASC));
 	}
 }

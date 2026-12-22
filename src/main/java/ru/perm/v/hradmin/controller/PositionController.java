@@ -1,8 +1,8 @@
 package ru.perm.v.hradmin.controller;
 
-import jakarta.validation.constraints.Pattern;
 import jakarta.validation.Validator;
 import jakarta.validation.ConstraintViolation;
+import jakarta.validation.constraints.Pattern;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -14,10 +14,10 @@ import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
 import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+
 import org.springframework.validation.annotation.Validated;
 
 import java.util.List;
@@ -43,12 +43,11 @@ public class PositionController {
     @RequestMapping("/")
     public String listPositions(Model model,
                                 @RequestParam(defaultValue = "name")
-                                @Pattern(regexp = "^(id|name)$", message = "Направление должно быть 'id' или 'name'")
+                                @Pattern(regexp = "^(id|name)$", message = "Поле сортировки должно быть 'id' или 'name'")
                                 String sortField,
 
                                 @RequestParam(defaultValue = "asc")
-                                @Pattern(regexp = "^(asc|desc)$", message = "Направление должно быть 'asc' или 'desc'")
-                                String direction) {
+                                Direction direction) {
         log.info("get all positions");
         log.info("sortField {}", sortField);
         log.info("direction {}", direction);

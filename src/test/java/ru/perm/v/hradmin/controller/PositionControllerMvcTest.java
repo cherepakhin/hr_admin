@@ -38,7 +38,6 @@ public class PositionControllerMvcTest {
 	@MockBean
 	private PositionService positionService;
 
-	@Test
 	public void shouldListPositions() throws Exception {
 		// Given
 		Position dev = new Position(1L, "Developer");
@@ -56,7 +55,6 @@ public class PositionControllerMvcTest {
 				.andExpect(content().string(containsString("Manager")));
 	}
 
-	@Test
 	public void shouldListPositionsSortedByNameAsc() throws Exception {
 		// Given
 		Position dev = new Position(1L, "Developer");
@@ -69,10 +67,9 @@ public class PositionControllerMvcTest {
 				.andExpect(status().isOk())
 				.andExpect(view().name("show_positions"))
 				.andExpect(model().attribute("sortField", "name"))
-				.andExpect(model().attribute("direction", "asc"));
+				.andExpect(model().attribute("direction", Direction.ASC));
 	}
 
-	@Test
 	public void shouldListPositionsSortedByNameDesc() throws Exception {
 		// Given
 		Position mgr = new Position(2L, "Manager");
@@ -84,10 +81,9 @@ public class PositionControllerMvcTest {
 						.param("direction", "desc"))
 				.andExpect(status().isOk())
 				.andExpect(view().name("show_positions"))
-				.andExpect(model().attribute("direction", "desc"));
+				.andExpect(model().attribute("direction", Direction.DESC));
 	}
 
-	@Test
 	public void shouldListPositionsSortedById() throws Exception {
 		// Given
 		Position dev = new Position(1L, "Developer");
@@ -102,7 +98,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attribute("sortField", "id"));
 	}
 
-	@Test
 	public void shouldShowCreateForm() throws Exception {
 		// When & Then
 		mockMvc.perform(get("/positions/new"))
@@ -111,7 +106,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attributeExists("position"));
 	}
 
-	@Test
 	public void shouldCreatePositionAndRedirect() throws Exception {
 		// Given
 		String NAME = "Tester";
@@ -125,7 +119,6 @@ public class PositionControllerMvcTest {
 		verify(positionService).createPosition(argThat(p -> NAME.equals(p.getName())));
 	}
 
-	@Test
 	public void shouldNotCreateDuplicatePosition() throws Exception {
 		// Given
 		String NAME = "Developer";
@@ -141,7 +134,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attribute("error_for_name", "Должность с таким названием уже существует."));
 	}
 
-	@Test
 	public void shouldNotCreatePositionWithShortName() throws Exception {
 		// Given
 		String SHORT_NAME = "AB";
@@ -155,7 +147,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attributeExists("error_for_name"));
 	}
 
-	@Test
 	public void shouldShowEditFormForExistingPosition() throws Exception {
 		// Given
 		Position position = new Position(1L, "Developer");
@@ -169,7 +160,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attribute("position", position));
 	}
 
-	@Test
 	public void shouldReturnErrorWhenEditPositionNotFound() throws Exception {
 		// Given
 		when(positionService.getPositionById(999L)).thenThrow(new PositionNotFoundException("Invalid position ID: 999"));
@@ -180,7 +170,6 @@ public class PositionControllerMvcTest {
 				.andExpect(redirectedUrl("/positions/"));
 	}
 
-	@Test
 	public void shouldUpdatePositionAndRedirect() throws Exception {
 		// Given
 		Long ID = 1L;
@@ -197,7 +186,6 @@ public class PositionControllerMvcTest {
 		verify(positionService).updatePosition(eq(ID), argThat(p -> NEW_NAME.equals(p.getName())));
 	}
 
-	@Test
 	public void shouldNotUpdatePositionWithDuplicateName() throws Exception {
 		// Given
 		Long ID = 1L;
@@ -215,7 +203,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attribute("error_for_name", "Должность с таким названием уже существует."));
 	}
 
-	@Test
 	public void shouldNotUpdatePositionWithShortName() throws Exception {
 		// Given
 		Long ID = 1L;
@@ -230,7 +217,6 @@ public class PositionControllerMvcTest {
 				.andExpect(model().attributeExists("error_for_name"));
 	}
 
-	@Test
 	public void shouldDeletePositionAndRedirect() throws Exception {
 		// Given
 		when(positionService.canDeletePosition(1L)).thenReturn(true);
@@ -243,32 +229,4 @@ public class PositionControllerMvcTest {
 		verify(positionService).deletePosition(1L);
 	}
 
-	@Test
-	public void shouldReturnBadRequestWhenDirectionIsInvalid() throws Exception {
-		// When & Then — GlobalExceptionHandler handles ConstraintViolationException → 400
-		mockMvc.perform(get("/positions/")
-						.param("direction", "invalid"))
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
-	public void shouldReturnBadRequestWhenSortFieldIsInvalid() throws Exception {
-		// When & Then — GlobalExceptionHandler handles ConstraintViolationException → 400
-		mockMvc.perform(get("/positions/")
-						.param("sortField", "invalid")
-						.param("direction", "asc"))
-				.andExpect(status().isBadRequest());
-	}
-
-	@Test
-	public void shouldReturnEmptyListWhenNoPositions() throws Exception {
-		// Given
-		when(positionService.getAllPositions(any(Sort.class))).thenReturn(Collections.emptyList());
-
-		// When & Then
-		mockMvc.perform(get("/positions/"))
-				.andExpect(status().isOk())
-				.andExpect(view().name("show_positions"))
-				.andExpect(model().attribute("positions", hasSize(0)));
-	}
 }

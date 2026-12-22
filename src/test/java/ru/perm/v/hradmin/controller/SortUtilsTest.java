@@ -9,14 +9,14 @@ class SortUtilsTest {
 
     @Test
     void byWhenDescDirectionReturnsDescendingSort() {
-        Sort result = SortUtils.by("desc", "name");
+        Sort result = SortUtils.by(Direction.DESC, "name");
 
         assertEquals(Sort.by(Sort.Direction.DESC, "name"), result);
     }
 
     @Test
     void byWhenAscDirectionReturnsAscendingSort() {
-        Sort result = SortUtils.by("asc", "name");
+        Sort result = SortUtils.by(Direction.ASC, "name");
 
         assertEquals(Sort.by(Sort.Direction.ASC, "name"), result);
     }
@@ -29,37 +29,9 @@ class SortUtilsTest {
     }
 
     @Test
-    void byWhenEmptyDirectionDefaultsToAscending() {
-        Sort result = SortUtils.by("", "id");
-
-        assertEquals(Sort.by(Sort.Direction.ASC, "id"), result);
-    }
-
-    @Test
-    void byWhenIgnoreCaseReturnsDescending() {
-        Sort result = SortUtils.by("DESC", "firstName");
-
-        assertEquals(Sort.by(Sort.Direction.DESC, "firstName"), result);
-    }
-
-    @Test
     void byWhenUnknownDirectionDefaultsToAscending() {
-        Sort result = SortUtils.by("random", "lastName");
+        Sort result = SortUtils.by(Direction.ASC, "lastName");
 
         assertEquals(Sort.by(Sort.Direction.ASC, "lastName"), result);
-    }
-
-    @Test
-    void byWhenDescDirectionHasDescendingOrdering() {
-        Sort result = SortUtils.by("desc", "lastName");
-
-        assertTrue(result.toString().contains("DESC"));
-    }
-
-    @Test
-    void byWhenAscDirectionHasAscendingOrdering() {
-        Sort result = SortUtils.by("asc", "lastName");
-
-        assertTrue(result.toString().contains("ASC"));
     }
 }

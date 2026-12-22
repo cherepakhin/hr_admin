@@ -66,7 +66,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(new PageImpl<>(
                 List.of(employee()), PageRequest.of(0, 10), 1));
 
-        String view = controller.listEmployees(model, 0, 10, "id", "asc");
+        String view = controller.listEmployees(model, 0, 10, "id", Direction.ASC);
 
         assertEquals("index", view);
         verify(model).addAttribute(eq("employees"), any());
@@ -78,7 +78,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(new PageImpl<>(
                 List.of(employee()), PageRequest.of(0, 10), 1));
 
-        String view = controller.listEmployees(model, 0, 10, "id", "desc");
+        String view = controller.listEmployees(model, 0, 10, "id", Direction.DESC);
 
         assertEquals("index", view);
     }
@@ -183,11 +183,11 @@ class EmployeeControllerUnitTest {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
         when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
-        controller.refreshEmployees(model, 0, 10, "firstName", "asc");
+        controller.refreshEmployees(model, 0, 10, "firstName", Direction.ASC);
 
         verify(model).addAttribute("employees", page.getContent());
         verify(model).addAttribute("sortField", "firstName");
-        verify(model).addAttribute("direction", "asc");
+        verify(model).addAttribute("direction", Direction.ASC);
         verify(model).addAttribute("currentPage", 0);
         verify(model).addAttribute("totalPages", 1);
         verify(model).addAttribute("totalElements", 1L);
@@ -198,7 +198,7 @@ class EmployeeControllerUnitTest {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
         when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
-        controller.refreshEmployees(model, 0, 10, "", "desc");
+        controller.refreshEmployees(model, 0, 10, "", Direction.DESC);
 
         verify(model).addAttribute("sortField", "id");
     }
@@ -208,9 +208,9 @@ class EmployeeControllerUnitTest {
         Page<Employee> page = new PageImpl<>(List.of(employee()), PageRequest.of(0, 10), 1);
         when(employeeService.getAllEmployees(any(Pageable.class))).thenReturn(page);
 
-        controller.refreshEmployees(model, 0, 10, "lastName", "unknown");
+        controller.refreshEmployees(model, 0, 10, "lastName", Direction.ASC);
 
-        verify(model).addAttribute("direction", "asc");
+        verify(model).addAttribute("direction", Direction.ASC);
     }
 
     @Test
@@ -229,7 +229,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "lastName", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "lastName", Direction.ASC);
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("firstName", "");
@@ -245,7 +245,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "table", "lastName", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", 2L, "table", "lastName", Direction.ASC);
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
 
         verify(employeeService, times(1))
@@ -258,7 +258,7 @@ class EmployeeControllerUnitTest {
         when(employeeService.searchEmployees(anyString(), anyString(), anyList(), anyString(), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(employee())));
 
-        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "position", "asc");
+        String view = controller.showAllEmployees(model, 0, 10, "", "", "", -1L, "table", "position", Direction.ASC);
 
         assertEquals(NamesView.SHOW_EMPLOYEES, view);
         verify(model).addAttribute("sortField", "position.name");
