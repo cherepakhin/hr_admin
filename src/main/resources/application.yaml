@@ -9,6 +9,10 @@ spring:
     content-type: text/html
     charset: UTF-8
     cache: false
+  cache:
+    simple:
+      cache-names: positions
+      time-to-live: 300000
   datasource:
     url: jdbc:h2:mem:employees_db
     driver-class-name: org.h2.Driver
