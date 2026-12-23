@@ -24,14 +24,17 @@ class NavigationResponsiveTest {
         String sidebarContent = readFile("fragments/sidebar.ftl");
 
         // Проверяем, что sidebar имеет класс 'hidden' (скрыт по умолчанию)
+
         assertTrue(sidebarContent.contains("hidden"),
                 "Sidebar должен иметь класс 'hidden' для скрытия на мобильных устройствах");
 
         // Проверяем, что sidebar имеет класс 'md:flex' (виден на md и больше)
+
         assertTrue(sidebarContent.contains("md:flex"),
                 "Sidebar должен иметь класс 'md:flex' для отображения на десктопе");
 
         // Убеждаемся, что sidebar НЕ имеет 'fixed' (не прижат к краю)
+
         assertFalse(sidebarContent.contains("fixed"),
                 "Sidebar не должен иметь класс 'fixed', так как это боковая панель");
     }
@@ -53,14 +56,17 @@ class NavigationResponsiveTest {
         String bottomNavContent = readFile("fragments/bottom-navigation.ftl");
 
         // Проверяем, что bottom-nav скрыт на md и больше
+
         assertTrue(bottomNavContent.contains("md:hidden"),
                 "Bottom navigation должен иметь класс 'md:hidden' для скрытия на десктопе");
 
         // Проверяем, что bottom-nav прижат к низу экрана
+
         assertTrue(bottomNavContent.contains("fixed bottom-0"),
                 "Bottom navigation должен быть прикреплён к низу экрана через 'fixed bottom-0'");
 
         // Проверяем, что bottom-nav имеет высокий z-index (поверх контента)
+
         assertTrue(bottomNavContent.contains("z-50") || bottomNavContent.contains("z-[50]"),
                 "Bottom navigation должен иметь z-index для отображения поверх контента");
     }
@@ -79,6 +85,7 @@ class NavigationResponsiveTest {
         };
 
         for (String link : expectedLinks) {
+
             assertTrue(bottomNavContent.contains(link),
                     "Bottom navigation должен содержать ссылку: " + link);
         }
@@ -90,6 +97,7 @@ class NavigationResponsiveTest {
         String bottomNavContent = readFile("fragments/bottom-navigation.ftl");
 
         // Проверяем использование group-hover для tooltip
+
         assertTrue(bottomNavContent.contains("group-hover:opacity-100"),
                 "Tooltip должен появляться при hover через 'group-hover:opacity-100'");
         assertTrue(bottomNavContent.contains("opacity-0"),
@@ -98,6 +106,7 @@ class NavigationResponsiveTest {
         // Проверяем, что все пункты имеют подписи
         String[] expectedLabels = {"Сотрудники", "Добавить", "Найти", "Список", "Должности"};
         for (String label : expectedLabels) {
+
             assertTrue(bottomNavContent.contains(label),
                     "Bottom navigation должен иметь подпись: " + label);
         }
@@ -109,6 +118,7 @@ class NavigationResponsiveTest {
         String indexContent = readFile("index.ftlh");
 
         // Проверяем наличие padding-bottom на main элементе
+
         assertTrue(indexContent.contains("pb-20") || indexContent.contains("pb-16") || indexContent.contains("pb-12"),
                 "Основной контент должен иметь нижний отступ (pb-16 или pb-20) для отображения под bottom navigation");
     }

@@ -25,17 +25,17 @@ public class DataInitializerTest {
     public void initializePositions() {
         long positionCount = this.positionRepository.count();
 
-		assertThat(positionCount).isEqualTo(5);
+        assertThat(positionCount).isEqualTo(5);
 
-		assertThat(this.positionRepository.findById(1L)).isPresent();
-		assertThat(this.positionRepository.findById(2L)).isPresent();
-		assertThat(this.positionRepository.findById(3L)).isPresent();
-		assertThat(this.positionRepository.findById(4L)).isPresent();
-		assertThat(this.positionRepository.findById(5L)).isPresent();
+        assertThat(this.positionRepository.findById(1L)).isPresent();
+        assertThat(this.positionRepository.findById(2L)).isPresent();
+        assertThat(this.positionRepository.findById(3L)).isPresent();
+        assertThat(this.positionRepository.findById(4L)).isPresent();
+        assertThat(this.positionRepository.findById(5L)).isPresent();
 
-		assertThat(this.positionRepository.findById(2L).get().getName()).isEqualTo("Директор");
-		assertThat(this.positionRepository.findById(3L).get().getName()).isEqualTo("Бухгалтер");
-		assertThat(this.positionRepository.findById(4L).get().getName()).isEqualTo("Рабочий");
+        assertThat(this.positionRepository.findById(2L).get().getName()).isEqualTo("Директор");
+        assertThat(this.positionRepository.findById(3L).get().getName()).isEqualTo("Бухгалтер");
+        assertThat(this.positionRepository.findById(4L).get().getName()).isEqualTo("Рабочий");
         assertThat(this.positionRepository.findById(5L).get().getName()).isEqualTo("Для тестов");
     }
 
@@ -64,10 +64,10 @@ public class DataInitializerTest {
 
         Employee maria = this.employeeRepository.findByEmail("maria@example.com").orElse(null);
 
-		assertThat(maria).isNotNull();
-		assertThat(maria.getFirstName()).isEqualTo("Мария");
-		assertThat(maria.getLastName()).isEqualTo("Петрова");
-		assertThat(maria.getEmail()).isEqualTo("maria@example.com");
+        assertThat(maria).isNotNull();
+        assertThat(maria.getFirstName()).isEqualTo("Мария");
+        assertThat(maria.getLastName()).isEqualTo("Петрова");
+        assertThat(maria.getEmail()).isEqualTo("maria@example.com");
         assertThat(maria.getPosition().getName()).isEqualTo("Бухгалтер");
     }
 
@@ -83,7 +83,7 @@ public class DataInitializerTest {
     @Test
     public void saveEmployeeWithNewPosition() {
         Position pos = new Position();
-		pos.setId(this.positionRepository.getNextId());
+        pos.setId(this.positionRepository.getNextId());
         pos.setName("Developer");
         pos = this.positionRepository.save(pos);
 

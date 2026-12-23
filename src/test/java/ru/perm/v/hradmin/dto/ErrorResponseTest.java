@@ -42,6 +42,7 @@ class ErrorResponseTest {
 
     @Test
     void differentStatusCodes() {
+
         assertEquals(400, new ErrorResponse(400, "Bad request", LocalDateTime.now()).getStatus());
         assertEquals(409, new ErrorResponse(409, "Conflict", LocalDateTime.now()).getStatus());
         assertEquals(500, new ErrorResponse(500, "Server error", LocalDateTime.now()).getStatus());

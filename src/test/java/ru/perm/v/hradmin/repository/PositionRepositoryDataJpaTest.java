@@ -61,6 +61,7 @@ public class PositionRepositoryDataJpaTest {
 		Position found = positionRepository.findById(position.getId()).orElse(null);
 
 		// Then
+
 		assertThat(found).isNotNull();
 		assertThat(found.getName()).isEqualTo("Developer");
 	}
@@ -81,6 +82,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByName("Manager");
 
 		// Then
+
 		assertThat(exists).isTrue();
 	}
 
@@ -100,6 +102,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByName("Developer");
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -109,6 +112,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByName(null);
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -118,6 +122,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByName("");
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -127,6 +132,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByName("   ");
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -151,6 +157,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByNameAndIdNot("Tester", pos2.getId());
 
 		// Then
+
 		assertThat(exists).isTrue();
 	}
 
@@ -170,6 +177,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByNameAndIdNot("Designer", pos.getId());
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -189,6 +197,7 @@ public class PositionRepositoryDataJpaTest {
 		boolean exists = positionRepository.existsByNameAndIdNot("Unknown", pos.getId());
 
 		// Then
+
 		assertThat(exists).isFalse();
 	}
 
@@ -198,6 +207,7 @@ public class PositionRepositoryDataJpaTest {
 		Long nextId = positionRepository.getNextId();
 
 		// Then
+
 		assertThat(nextId).isEqualTo(1L);
 	}
 
@@ -218,6 +228,7 @@ public class PositionRepositoryDataJpaTest {
 		Long nextId = positionRepository.getNextId();
 
 		// Then
+
 		assertThat(nextId.intValue() > 0);
 	}
 

@@ -51,6 +51,7 @@ public class EmployeeRepositoryDataJpaTest {
 		Optional<Employee> foundEmployee = employeeRepository.findById(employee.getId());
 
 		// Then
+
 		assertThat(foundEmployee).isPresent();
 		assertThat(foundEmployee.get().getFirstName()).isEqualTo("FirstName");
 		assertThat(foundEmployee.get().getLastName()).isEqualTo("LastName");
@@ -71,6 +72,7 @@ public class EmployeeRepositoryDataJpaTest {
 		Optional<Employee> foundEmployee = employeeRepository.findById(employee.getId());
 
 		// then
+
 		assertThat(foundEmployee).isPresent();
 		assertThat(foundEmployee.get().getFirstName()).isEqualTo("FirstName");
 		assertThat(foundEmployee.get().getLastName()).isEqualTo("LastName");
@@ -89,6 +91,7 @@ public class EmployeeRepositoryDataJpaTest {
 		Employee savedEmployee = employeeRepository.save(employee);
 
 		// then
+
 		assertThat(savedEmployee.getId()).isNotNull();
 		assertThat(savedEmployee.getFirstName()).isEqualTo("FirstName");
 		assertThat(savedEmployee.getLastName()).isEqualTo("LastName");
@@ -111,6 +114,7 @@ public class EmployeeRepositoryDataJpaTest {
 		Optional<Employee> optionalEmployee = employeeRepository.findById(savedEmployee.getId());
 
 		// then
+
 		assertThat(optionalEmployee).isEmpty();
 	}
 
@@ -133,6 +137,7 @@ public class EmployeeRepositoryDataJpaTest {
 		Employee updatedEmployee = employeeRepository.save(savedEmployee);
 
 		// then
+
 		assertThat(updatedEmployee.getFirstName()).isEqualTo("New FirstName");
 		assertThat(updatedEmployee.getEmail()).isEqualTo("new@example.com");
 	}
@@ -154,6 +159,7 @@ public class EmployeeRepositoryDataJpaTest {
 		List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
 		// Then
+
 		assertThat(result).hasSize(2);
 		assertThat(result)
 				.extracting(Employee::getEmail)
@@ -180,6 +186,7 @@ public class EmployeeRepositoryDataJpaTest {
 		List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
 		// Then
+
 		assertThat(result).isEmpty();
 	}
 
@@ -192,6 +199,7 @@ public class EmployeeRepositoryDataJpaTest {
 		List<Employee> result = employeeRepository.findAllByPositionId(tester.getId());
 
 		// Then
+
 		assertThat(result).isEmpty();
 	}
 

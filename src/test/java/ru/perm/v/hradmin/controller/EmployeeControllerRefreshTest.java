@@ -71,6 +71,7 @@ public class EmployeeControllerRefreshTest {
 		employeeController.listEmployees(model, 0, 10, "lastName", Direction.DESC);
 
 		// Then
+
 		verify(model).addAttribute(eq("sortField"), eq("lastName"));
 		verify(model).addAttribute(eq("direction"), eq(Direction.DESC));
 		verify(model).addAttribute(eq("employees"), eq(List.of(employee1)));
@@ -93,6 +94,7 @@ public class EmployeeControllerRefreshTest {
 		employeeController.listEmployees(model, 0, 10, "", Direction.ASC);
 
 		// должно быть значение по умолчанию
+
 		verify(model).addAttribute(eq("sortField"), eq("id"));
 		verify(model).addAttribute(eq("direction"), eq(Direction.ASC));
 	}

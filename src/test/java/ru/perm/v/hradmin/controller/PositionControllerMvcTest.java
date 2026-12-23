@@ -14,7 +14,6 @@ import java.util.List;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.hasSize;
-import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -196,7 +195,7 @@ public class PositionControllerMvcTest {
 
 	public void shouldNotUpdatePositionWithShortName() throws Exception {
 		// Given
-		Long ID = 1L;
+		long ID = 1L;
 		String SHORT_NAME = "A";
 
 		// When & Then — validator triggers @Size validation, returns form with error

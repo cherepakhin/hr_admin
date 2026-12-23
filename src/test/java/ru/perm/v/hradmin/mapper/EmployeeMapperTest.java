@@ -37,11 +37,13 @@ class EmployeeMapperTest {
 
     @Test
     void toCreateEmployeeWhenDtoIsNullThrows() {
+
         assertThrows(NullPointerException.class, () -> EmployeeMapper.toCreateEmployee(null, position()));
     }
 
     @Test
     void toCreateEmployeeWhenPositionIsNullThrows() {
+
         assertThrows(NullPointerException.class, () -> EmployeeMapper.toCreateEmployee(dto(), null));
     }
 
@@ -73,6 +75,7 @@ class EmployeeMapperTest {
 
     @Test
     void updateFromDTOWhenEmployeeIsNullThrows() {
+
         assertThrows(NullPointerException.class, () -> EmployeeMapper.updateFromDTO(dto(), null, position()));
     }
 

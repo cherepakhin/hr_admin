@@ -80,12 +80,12 @@ class EmployeeRepositoryCountByPositionIdTest {
     @Test
     void countByPositionIdAfterDeleteEmployeeDecrements() {
         Position dev = savePosition("Developer");
-        Employee emp1 = saveEmployee("John", "Doe", "john@example.com", dev);
+        saveEmployee("John", "Doe", "john@example.com", dev);
         Employee emp2 = saveEmployee("Jane", "Smith", "jane@example.com", dev);
 
         assertThat(employeeRepository.countByPositionId(dev.getId())).isEqualTo(2);
 
-        employeeRepository.delete(emp1);
+        employeeRepository.delete(emp2);
 
         assertThat(employeeRepository.countByPositionId(dev.getId())).isEqualTo(1);
     }

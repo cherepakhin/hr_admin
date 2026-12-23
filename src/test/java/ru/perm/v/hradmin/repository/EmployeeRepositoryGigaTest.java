@@ -13,6 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
@@ -42,6 +43,7 @@ public class EmployeeRepositoryGigaTest {
         List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
         // Then
+
         assertThat(result).hasSize(2);
         assertThat(result)
                 .extracting(Employee::getEmail)
@@ -66,6 +68,7 @@ public class EmployeeRepositoryGigaTest {
         List<Employee> result = employeeRepository.findAllByPositionId(developer.getId());
 
         // Then
+
         assertThat(result).isEmpty();
     }
 
@@ -80,6 +83,7 @@ public class EmployeeRepositoryGigaTest {
         Optional<Employee> result = employeeRepository.findByFirstNameAndLastName("Alice", "Brown");
 
         // Then
+
         assertThat(result).isPresent();
         assertThat(result.get().getEmail()).isEqualTo("alice@example.com");
     }
@@ -90,6 +94,7 @@ public class EmployeeRepositoryGigaTest {
         Optional<Employee> result = employeeRepository.findByFirstNameAndLastName("Non", "Existent");
 
         // Then
+
         assertThat(result).isEmpty();
     }
 
@@ -104,6 +109,7 @@ public class EmployeeRepositoryGigaTest {
         Optional<Employee> result = employeeRepository.findByEmail("bob@lee.com");
 
         // Then
+
         assertThat(result).isPresent();
         assertThat(result.get().getFirstName()).isEqualTo("Bob");
     }
@@ -114,6 +120,7 @@ public class EmployeeRepositoryGigaTest {
         Optional<Employee> result = employeeRepository.findByEmail("unknown@example.com");
 
         // Then
+
         assertThat(result).isEmpty();
     }
 
@@ -131,6 +138,7 @@ public class EmployeeRepositoryGigaTest {
                 "John", null, null, null, PageRequest.of(0, 10));
 
         // Then
+
         assertThat(result).hasSize(2);
         assertThat(result.getContent())
                 .extracting(Employee::getFirstName)
@@ -154,9 +162,10 @@ public class EmployeeRepositoryGigaTest {
 
         // When
         Page<Employee> result = employeeRepository.findByFiltersAndSort(
-                null, null, Arrays.asList(dev.getId()), null, PageRequest.of(0, 10));
+                null, null, singletonList(dev.getId()), null, PageRequest.of(0, 10));
 
         // Then
+
         assertThat(result).hasSize(1);
         assertThat(result.getContent().get(0).getFirstName()).isEqualTo("John");
     }
@@ -176,6 +185,7 @@ public class EmployeeRepositoryGigaTest {
                 null, null, null, "company", PageRequest.of(0, 10));
 
         // Then
+
         assertThat(result).hasSize(1);
         assertThat(result.getContent().get(0).getEmail()).isEqualTo("john.doe@company.com");
     }
@@ -195,6 +205,7 @@ public class EmployeeRepositoryGigaTest {
                 null, null, null, null, PageRequest.of(0, 10));
 
         // Then
+
         assertThat(result).hasSize(2);
     }
 }

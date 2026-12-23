@@ -34,10 +34,9 @@ class EmployeeRepositoryFindByFiltersTest {
         return positionRepository.save(p);
     }
 
-    private Employee saveEmployee(String firstName, String lastName, String email, Position position) {
+    private void saveEmployee(String firstName, String lastName, String email, ru.perm.v.hradmin.model.Position position) {
         Employee e = new Employee(firstName, lastName, email, position);
         entityManager.persistAndFlush(e);
-        return e;
     }
 
     @Test

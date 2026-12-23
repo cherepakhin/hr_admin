@@ -32,6 +32,7 @@ class PositionRepositoryTest {
 
     @Test
     public void shouldReturnFalseWhenNameIsNull() {
+
         assertFalse(positionRepository.existsByName(null));
     }
 }
