@@ -7,6 +7,7 @@
 [CheckStyle](#checkstyle)<br/>
 [Тестирование](#testing)<br/>
 [Покрытие тестами](#test_coverage)<br/>
+[Кэширование](#caching)<br/>
 [Сборка](#build)<br/>
 [Запуск](#start)<br/>
 [Использование](#use)<br/>
@@ -287,6 +288,41 @@ export JAVA_HOME=/usr/lib/jvm/java-1.17.0-openjdk-amd64
 ````
 
 Отчет в [target/site/jacoco/index.html](target/site/jacoco/index.html).
+
+<a id="caching"></a>
+### Кэширование
+
+В проекте включено кэширование данных о должностях через Spring Cache (SimpleCache).
+
+Включено в [ValidationConfig.java](src/main/java/ru/perm/v/hradmin/config/ValidationConfig.java):
+
+````java
+@Configuration
+@EnableCaching
+public class ValidationConfig {
+````
+
+Кэширование настроено в [PositionService.java](src/main/java/ru/perm/v/hradmin/service/PositionService.java):
+
+- `getAllPositions()` — `@Cacheable("positions")` — кэширует список всех должностей
+- `getPositionById(Long id)` — `@Cacheable(value = "positions", key = "#id")` — кэширует отдельную должность по ID
+- `createPosition()` — `@CacheEvict("positions")` — очищает кэш при создании
+- `updatePosition()` — `@CacheEvict(value = "positions", key = "#id")` — очищает кэш при обновлении
+- `deletePosition()` — `@CacheEvict(value = "positions", key = "#id")` — очищает кэш при удалении
+
+Настройка кэша в [application.yaml](src/main/resources/application.yaml):
+
+````yaml
+spring:
+  cache:
+    simple:
+      cache-names: positions
+      time-to-live: 300000
+````
+
+Время жизни кэша — 5 минут (300000 мс).
+
+Тесты покрытия кэширования в [PositionServiceCachingTest.java](src/test/java/ru/perm/v/hradmin/service/PositionServiceCachingTest.java).
 
 <a id="build"></a>
 ### Сборка
