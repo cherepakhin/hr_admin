@@ -489,6 +489,7 @@ root@v:/etc/apache2/sites-available# cat 000-default-le-ssl.conf
 ````
 
 Логи на сервере смотреть в v.perm.ru:/home/vasi/temp/hradmin/hradmin.log.
+Путь указан в [hradmin.service](doc/hradmin.service).
 
 <a id="other"></a>
 ### Разное
