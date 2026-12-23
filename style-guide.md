@@ -170,6 +170,18 @@ void shouldDoSomething_whenCondition_thenExpectation() {
 - JUnit 5 `Assertions`: `assertEquals`, `assertThrows`, `assertThat` (AssertJ).
 - Exception testing: `assertThrows(ExactType.class, () -> ...)`.
 - Never use `throws Exception` in test method signature for expected exceptions.
+- **Always leave a blank line before assertions** — separates setup from verification:
+
+```java
+@Test
+void shouldReturnEmployee_whenExists() {
+    when(repo.findById(1L)).thenReturn(Optional.of(emp));
+
+    Employee result = service.getEmployeeById(1L);
+
+    assertEquals("John", result.getFirstName());
+}
+```
 
 ### Mocking
 - `@Mock` + `@ExtendWith(MockitoExtension.class)` for unit tests.
