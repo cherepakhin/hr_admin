@@ -1,11 +1,10 @@
 package ru.perm.v.hradmin.service;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import ru.perm.v.hradmin.dto.EmployeeDTO;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 
 import java.util.List;
 import java.util.Optional;

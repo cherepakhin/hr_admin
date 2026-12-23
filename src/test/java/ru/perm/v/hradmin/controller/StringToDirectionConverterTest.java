@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class StringToDirectionConverterTest {
 
-    private StringToDirectionConverter converter = new StringToDirectionConverter();
+    private final StringToDirectionConverter converter = new StringToDirectionConverter();
 
     @Test
     void convertWhenAscReturnsAsc() {

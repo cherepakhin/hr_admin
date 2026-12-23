@@ -1,28 +1,21 @@
 package ru.perm.v.hradmin.controller;
 
-import ru.perm.v.hradmin.model.Position;
-import ru.perm.v.hradmin.service.PositionService;
-import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.data.domain.Sort;
 import org.springframework.test.web.servlet.MockMvc;
+import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
+import ru.perm.v.hradmin.exception.PositionNotFoundException;
+import ru.perm.v.hradmin.model.Position;
+import ru.perm.v.hradmin.service.PositionService;
 
 import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.argThat;
-import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
-import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
-import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;

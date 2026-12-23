@@ -1,20 +1,18 @@
 package ru.perm.v.hradmin.config;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
 import org.junit.jupiter.api.Test;
-import org.springframework.mock.web.MockFilterChain;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.mock.web.MockHttpServletResponse;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class NoCacheInterceptorTest {
 
-    private NoCacheInterceptor interceptor = new NoCacheInterceptor();
+    private final NoCacheInterceptor interceptor = new NoCacheInterceptor();
 
     @Test
-    void preHandleSetsCacheControlHeader() throws Exception {
+    void preHandleSetsCacheControlHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -25,7 +23,7 @@ class NoCacheInterceptorTest {
     }
 
     @Test
-    void preHandleSetsPragmaHeader() throws Exception {
+    void preHandleSetsPragmaHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -35,7 +33,7 @@ class NoCacheInterceptorTest {
     }
 
     @Test
-    void preHandleSetsExpiresHeader() throws Exception {
+    void preHandleSetsExpiresHeader() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 
@@ -45,7 +43,7 @@ class NoCacheInterceptorTest {
     }
 
     @Test
-    void preHandleReturnsTrue() throws Exception {
+    void preHandleReturnsTrue() {
         MockHttpServletRequest request = new MockHttpServletRequest();
         MockHttpServletResponse response = new MockHttpServletResponse();
 

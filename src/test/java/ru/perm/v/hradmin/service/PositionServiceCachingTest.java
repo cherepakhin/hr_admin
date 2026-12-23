@@ -7,8 +7,6 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.cache.Cache;
 import org.springframework.cache.CacheManager;
 import org.springframework.data.domain.Sort;
-import ru.perm.v.hradmin.exception.PositionAlreadyExistsException;
-import ru.perm.v.hradmin.exception.PositionNotFoundException;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
 import ru.perm.v.hradmin.repository.PositionRepository;

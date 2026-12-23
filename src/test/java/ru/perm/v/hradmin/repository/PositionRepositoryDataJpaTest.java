@@ -40,7 +40,7 @@ public class PositionRepositoryDataJpaTest {
 		Optional<Position> foundPosition = positionRepository.findById(position.getId());
 
 		assertThat(foundPosition).isPresent();
-		assertThat(foundPosition.get().getId().longValue() > 0);
+		assertThat(foundPosition.get().getId() > 0);
 		assertThat(foundPosition.get().getName()).isEqualTo("Developer");
 	}
 

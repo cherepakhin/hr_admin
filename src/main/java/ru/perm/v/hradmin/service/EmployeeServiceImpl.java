@@ -1,23 +1,21 @@
 package ru.perm.v.hradmin.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ru.perm.v.hradmin.dto.EmployeeDTO;
+import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
+import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
 import ru.perm.v.hradmin.mapper.EmployeeMapper;
 import ru.perm.v.hradmin.model.Employee;
 import ru.perm.v.hradmin.model.Position;
 import ru.perm.v.hradmin.repository.EmployeeRepository;
-import ru.perm.v.hradmin.exception.EmployeeNotFoundException;
-import ru.perm.v.hradmin.exception.EmployeeEmailAlreadyExistsException;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 @Service
 @Transactional
