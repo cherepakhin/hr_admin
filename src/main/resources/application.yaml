@@ -32,3 +32,11 @@ logging:
     org.hibernate.orm.jdbc.bind: trace
   file:
     name: hradmin.log
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always

@@ -11,6 +11,7 @@
 [Сборка](#build)<br/>
 [Запуск](#start)<br/>
 [Использование](#use)<br/>
+[Spring Boot Actuator](#actuator)<br/>
 [Проброс через Apache HTTPS](#map_https)<br/>
 [Разное](#other)<br/>
 [О Freemarker](#freemarker)<br/>
@@ -398,6 +399,52 @@ git clone -b v0.0.7 https://github.com/cherepakhin/hr_admin
 (проверено 29/03/26 на другом компьютере. Открывается с предупреждением о сертификате.)
 
 Ниже более лучший вариант без заморочек с сертификатами.
+
+<a id="actuator"></a>
+### Spring Boot Actuator
+
+Actuator включён в `pom.xml` (`spring-boot-starter-actuator`) и настроен в `application.yaml`:
+
+````yaml
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: always
+````
+
+Базовый URL: `http://localhost:8989/hradmin/actuator`
+
+Доступные эндпоинты:
+
+| Эндпоинт | Описание |
+|---|---|
+| `GET /actuator` | Список всех доступных эндпоинтов |
+| `GET /actuator/health` | Статус приложения (с деталями) |
+| `GET /actuator/info` | Информация о приложении |
+| `GET /actuator/metrics` | Список всех метрик |
+| `GET /actuator/metrics/jvm.memory.used` | Использованная память JVM |
+| `GET /actuator/metrics/system.cpu.usage` | Загрузка CPU |
+
+Примеры:
+
+````shell
+# Проверить здоровье приложения
+curl http://localhost:8989/hradmin/actuator/health
+
+# Загрузка CPU
+curl http://localhost:8989/hradmin/actuator/metrics/system.cpu.usage
+
+# Пример ответа
+# {"measurements":[{"statistic":"VALUE","value":0.247}]}
+# 0.247 = 24.7% загрузки CPU
+
+# Все метрики
+curl http://localhost:8989/hradmin/actuator/metrics
+````
 
 <a id="map_https"></a>
 ### Проброс через Apache HTTPS
