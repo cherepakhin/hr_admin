@@ -324,7 +324,6 @@ spring:
 
 Тесты покрытия кэширования в [PositionServiceCachingTest.java](src/test/java/ru/perm/v/hradmin/service/PositionServiceCachingTest.java).
 
-<a id="caching_no_employee"></a>
 #### Почему не кэшируются сотрудники
 
 Сервис [EmployeeService](src/main/java/ru/perm/v/hradmin/service/EmployeeService.java) не использует кэширование.
